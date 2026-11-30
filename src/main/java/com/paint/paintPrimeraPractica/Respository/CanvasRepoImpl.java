@@ -20,62 +20,85 @@ public class CanvasRepoImpl implements CanvasRepo {
 
     @Override
     public Canvas buscarCanvas(int id) {
-        return canvasList.stream().filter(i -> i.getId() == id).findFirst().orElse(null);
+      String sql= "SELECT * FROM canvas WHERE id= ?";
+        return jdbcTemplate.queryForObject(sql, (rs, rn)->{
+            Canvas canvas=new Canvas(rs.getInt("id"),rs.getString("nombre"),
+                    rs.getInt("id_user"),
+                    rs.getString("figuras_json"),
+                    rs.getString("fecha_creacion"),
+                    rs.getString("fecha_modificacion"));
+          return  canvas;
+        },id);
     }
 
     @Override
     public List<Canvas> buscarTodosCanvas() {
-        return new ArrayList<>(canvasList);
+       String sql= "SELECT * FROM canvas";
+       return  jdbcTemplate.query(sql,(rs,rn)->{
+           Canvas canvas=new Canvas(rs.getInt("id"),
+                   rs.getString("nombre"),rs.getInt("id_user"),
+                   rs.getString("figuras_json"),
+                   rs.getString("fecha_creacion"),
+                   rs.getString("fecha_modificacion"));
+           return canvas;
+       });
     }
 
     @Override
     public void agregarCanvas(int id, String nombre, int idUser, String figurasJson,
                               String fechaCreacion, String fechaModificacion) {
-        Canvas canvas = new Canvas(id, nombre, idUser, figurasJson, fechaCreacion, fechaModificacion);
-        canvasList.add(canvas);
+       String sql="INSERT INTO canvas (id,nombre,id_user,figuras_json,fecha_creacion,fecha_modificacion) " +
+               "VALUES (?,?,?,?,?,?)";
+       jdbcTemplate.update(sql,id,nombre,idUser,figurasJson,fechaCreacion,fechaModificacion);
     }
 
     @Override
     public void eliminarCanvas(int id) {
-        for (int i = 0; i < canvasList.size(); i++) {
-            canvasList.removeIf(canvas-> canvas.getId()==id);
-        }
+      String sql="DELETE FROM canvas WHERE id= ?";
+      jdbcTemplate.update(sql,id);
     }
 
     @Override
     public void guardarFiguras(int id, String json) {
-        buscarCanvas(id).setFigurasJson(json);
+       String sql= "UPDATE canvas SET figuras_json = ? WHERE id = ?";
+       jdbcTemplate.update(sql,json,id);
     }
 
     @Override
     public String buscarFigurasJson(int id) {
-        Canvas canvas = buscarCanvas(id);
+        String sql = "SELECT figuras_json FROM canvas WHERE id= ?";
+        return jdbcTemplate.queryForObject(sql, (rs, rn) ->
+                rs.getString("figuras_json"), id);
 
-        return canvas.getFigurasJson();
     }
 
     @Override
     public String buscarNombre(int id) {
-        Canvas canvas = buscarCanvas(id);
+       String sql= "SELECT nombre FROM canvas WHERE id=?";
+      return jdbcTemplate.queryForObject(sql,(rs,rn)->
+              rs.getString("nombre"),id);
 
-        return canvas.getNombre();
+
     }
 
     @Override
     public int buscarIdUser(int id) {
-        Canvas canvas = buscarCanvas(id);
-        return canvas.getIdUser();
+       String sql="SELECT id_user FROM canvas WHERE id=?";
+       return jdbcTemplate.queryForObject(sql,(rs,rn)->
+               rs.getInt("id_user"),id);
     }
 
     @Override
     public void guardarNombre(int id, String nombre) {
-        Canvas canvas = buscarCanvas(id);
-        canvas.setNombre(nombre);
+
+        String sql="UPDATE canvas SET nombre= ? WHERE id= ?";
+        jdbcTemplate.update(sql,nombre,id);
     }
 
     @Override
     public void guardarFechaModificacion(int id, String fechaModificacion) {
-        Canvas canvas = buscarCanvas(id);
-        canvas.setFechaModificacion(fechaModificacion);
+
+        String sql="UPDATE canvas SET fecha_modificacion = ? WHERE id = ?";
+        jdbcTemplate.update(sql,fechaModificacion,id);
     }
 }
