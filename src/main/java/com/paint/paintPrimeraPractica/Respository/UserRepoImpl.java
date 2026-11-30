@@ -15,10 +15,7 @@ public class UserRepoImpl implements UserRepo {
     JdbcTemplate jdbcTemplate;
     private final List<User> users = new ArrayList<>();
 
-
     UserRepoImpl() {
-
-
     }
 
 
@@ -31,14 +28,9 @@ public class UserRepoImpl implements UserRepo {
                                 rs.getString("username"),
                                 rs.getString("password"),
                                 rs.getInt("id")
-                        ), username)
-                .stream()
-                .findFirst()
-                .orElse(null);
+                        ), username).stream().findFirst().orElse(null);
+
     }
-
-
-
 
     @Override
     public User addUser(String username, String password, int id) {
