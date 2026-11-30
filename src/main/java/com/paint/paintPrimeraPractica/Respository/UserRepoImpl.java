@@ -24,15 +24,17 @@ public class UserRepoImpl implements UserRepo {
 
     @Override
     public User buscarUser(String username) {
-        String sql = "SELECT * FROM user WHERE username = ?";
-        return jdbcTemplate.queryForObject(sql, (rs,rn) ->
+        String sql = "SELECT * FROM users WHERE username = ?";
+
+        return jdbcTemplate.query(sql, (rs, rn) ->
                         new User(
                                 rs.getString("username"),
                                 rs.getString("password"),
                                 rs.getInt("id")
-                        ),
-                username
-        );
+                        ), username)
+                .stream()
+                .findFirst()
+                .orElse(null);
     }
 
 
@@ -41,7 +43,7 @@ public class UserRepoImpl implements UserRepo {
     @Override
     public User addUser(String username, String password, int id) {
 
-        String sql = "INSERT INTO user (username, password, id) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO users (username, password, id) VALUES (?, ?, ?)";
 
         jdbcTemplate.update(sql, username, password, id);
 
