@@ -12,5 +12,13 @@ CREATE TABLE canvas (
     fecha_creacion VARCHAR(20),
     fecha_modificacion VARCHAR(20),
     num_objetos INT DEFAULT 0,
+    eliminado BOOLEAN NOT NULL DEFAULT 0,
     FOREIGN KEY (id_user) REFERENCES users(id)
+);
+CREATE TABLE  canvas_version (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_canvas INT NOT NULL,
+    figuras_json TEXT,
+    fecha_guardado VARCHAR(20),
+    FOREIGN KEY (id_canvas) REFERENCES canvas(id)
 );
