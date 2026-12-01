@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
+
 @Controller
 public class CanvasController {
     @Autowired
@@ -25,22 +27,29 @@ public class CanvasController {
         model.addAttribute("idUser", idUser);
         model.addAttribute("esEditor", false);
         model.addAttribute("figurasJson", "[]");
+
         return "paint";
     }
 
 
     @GetMapping("/paint/{id}")
-    public String enviarCanvas(Model model, @PathVariable int id, HttpSession session) {
+    public String enviarCanvas(Model model, @PathVariable int id,
+                               @RequestParam(defaultValue = "0") int version,
+                               HttpSession session) {
         int idUser = (int) session.getAttribute("idUser");
         Canvas canvas = canvasService.buscarCanvas(id);
         boolean esEditor = canvasService.buscarIdUser(id) == idUser;
+
         model.addAttribute("canvasSeleccionado", canvas);
         model.addAttribute("todosLosCanvasUsuario", canvasService.buscarCanvasDelUsuario(idUser));
         model.addAttribute("todosLosCanvas", canvasService.buscarTodosCanvas());
         model.addAttribute("nombreCanvas", canvasService.buscarNombre(id));
         model.addAttribute("idUser", idUser);
         model.addAttribute("esEditor", esEditor);
-        model.addAttribute("figurasJson", canvasService.buscarFigurasJson(id));
+        model.addAttribute("versiones", canvasService.buscarVersiones(id));
+        model.addAttribute("versionSeleccionada", version);
+        model.addAttribute("figurasActuales", canvasService.buscarFigurasJson(id));
+        model.addAttribute("figurasJson", canvasService.buscarFigurasVersion(id, version));
         return "paint";
     }
 
@@ -52,7 +61,7 @@ public class CanvasController {
         if (canvasService.buscarCanvas(id) == null || canvasService.buscarIdUser(id) != idUser) {
             return "redirect:/paint";
         }
-        canvasService.eliminarCanvas(id);
+        canvasService.moverPapelera(id);
         return "redirect:/paint";
     }
 
@@ -69,6 +78,7 @@ public class CanvasController {
         }
 
         canvasService.guardarNombre(id, nombre);
+        canvasService.guardarVersionAnterior(id, figuras);
         canvasService.guardarFiguras(id, figuras);
         canvasService.guardarFechaModificacion(id);
 
@@ -102,5 +112,55 @@ public class CanvasController {
         return "redirect:/paint/" + idCanvas;
     }
 
+    @PostMapping("/paint/{id}/autoguardar")
+    public void guardarCanvasAuto(@PathVariable int id,
+                                  @RequestParam String figuras,
+                                  HttpSession session) {
+        int idUser = (int) session.getAttribute("idUser");
 
+        if (canvasService.buscarCanvas(id) == null || canvasService.buscarIdUser(id) != idUser) {
+            return;
+        }
+
+        canvasService.guardarVersionAnterior(id, figuras);
+        canvasService.guardarFiguras(id, figuras);
+        canvasService.guardarFechaModificacion(id);
+    }
+
+@PostMapping("/paint/{id}/recuperar/{idVersion}")
+    public String recuperarVersion(@PathVariable int id, @PathVariable int idVersion, HttpSession session){
+        int idUser=(int) session.getAttribute("idUser");
+        if (canvasService.buscarCanvas(id)==null || canvasService.buscarIdUser(id)!=idUser){
+            return "redirect:/paint";
+        }
+        String figuras=canvasService.buscarFigurasVersion(id,idVersion);
+        canvasService.guardarVersionAnterior(id,figuras);
+        canvasService.guardarFechaModificacion(id);
+    canvasService.guardarFiguras(id, figuras);
+        return "redirect:/paint/"+id;
+}
+@GetMapping("/paint/papelera")
+    public String papelera(Model model, HttpSession session){
+        int idUser=(int) session.getAttribute("idUser");
+        model.addAttribute("canvasPapelera", canvasService.buscarCanvasPapelera(idUser));
+        return "papelera";
+}
+@PostMapping("/paint/papelera/restaurar/{id}")
+    public String restaurarCanvas (@PathVariable int id, HttpSession session){
+        int idUser=(int) session.getAttribute("idUser");
+        if (canvasService.buscarIdUser(id)!=idUser){
+            return "redirect:/paint/papelera";
+        }
+        canvasService.restaurarCanvas(id);
+        return "redirect:/paint/papelera";
+}
+@PostMapping("/paint/papelera/eliminar/{id}")
+    public String eliminarDefinitivo (@PathVariable int id, HttpSession session){
+        int idUser=(int) session.getAttribute("idUser");
+        if (canvasService.buscarIdUser(id) != idUser){
+            return "redirect:/paint/papelera";
+        }
+        canvasService.eliminarCanvas(id);
+        return "redirect:/paint/papelera";
+}
 }

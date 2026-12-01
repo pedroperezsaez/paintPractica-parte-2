@@ -22,7 +22,9 @@ export const historial = {
 
 const datosCanvas = document.getElementById("canvas-datos");
 export let idCanvas = "0";
+export let viendoVersion = false;
 
 if (datosCanvas !== null) {
   idCanvas = datosCanvas.getAttribute("data-id");
+  viendoVersion = datosCanvas.getAttribute("data-version") !== "0";
 }

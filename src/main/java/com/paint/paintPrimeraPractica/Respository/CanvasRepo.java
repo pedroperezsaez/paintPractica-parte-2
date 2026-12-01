@@ -1,6 +1,7 @@
 package com.paint.paintPrimeraPractica.Respository;
 
 import com.paint.paintPrimeraPractica.model.Canvas;
+import com.paint.paintPrimeraPractica.model.CanvasVersion;
 
 import java.util.List;
 
@@ -9,8 +10,8 @@ public interface CanvasRepo {
 
     List<Canvas> buscarTodosCanvas();
 
-    void agregarCanvas(int id, String nombre, int idUser, String figurasJson,
-                       String fechaCreacion, String fechaModificacion);
+    int agregarCanvas(String nombre, int idUser, String figurasJson,
+                      String fechaCreacion, String fechaModificacion);
 
     void eliminarCanvas(int id);
 
@@ -25,6 +26,13 @@ public interface CanvasRepo {
     void guardarNombre(int id, String nombre);
 
     void guardarFechaModificacion(int id, String fechaModificacion);
+    void guardarVersion(int idCanvas, String figurasJson, String fechaGuardado);
+    List<CanvasVersion> buscarVersiones(int idCanvas);
+    List<Canvas> buscarCanvasDelUsuario(int idUser);
+    List<Canvas> buscarCanvasPapelera(int idUser);
+    void moverPapelera(int id);
+    void restaurarCanvas(int id);
+
 
 
 }

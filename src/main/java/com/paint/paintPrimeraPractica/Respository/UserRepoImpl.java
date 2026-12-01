@@ -33,13 +33,12 @@ public class UserRepoImpl implements UserRepo {
     }
 
     @Override
-    public User addUser(String username, String password, int id) {
+    public User addUser(String username, String password) {
+        String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
+        jdbcTemplate.update(sql, username, password);
 
-        String sql = "INSERT INTO users (username, password, id) VALUES (?, ?, ?)";
-
-        jdbcTemplate.update(sql, username, password, id);
-
-        return new User(username,password,id);
-
+        return buscarUser(username);
     }
+
+
 }

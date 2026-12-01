@@ -2,6 +2,7 @@ package com.paint.paintPrimeraPractica.Service;
 
 import com.paint.paintPrimeraPractica.Respository.CanvasRepo;
 import com.paint.paintPrimeraPractica.model.Canvas;
+import com.paint.paintPrimeraPractica.model.CanvasVersion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +13,7 @@ import java.util.List;
 public class CanvasServiceImpl implements CanvasService {
     @Autowired
     CanvasRepo canvasRepo;
+
     int contador = 4;
     int contadorNombre = 1;
 
@@ -23,8 +25,6 @@ public class CanvasServiceImpl implements CanvasService {
 
     @Override
     public int agregarCanvas(String nombre, int idUser, String figurasJson) {
-        int id = contador++;
-
         if (nombre.equals("Nuevo canvas")) {
             nombre = "Nuevo canvas " + contadorNombre;
             contadorNombre++;
@@ -32,8 +32,8 @@ public class CanvasServiceImpl implements CanvasService {
 
         String fecha = LocalDateTime.now().toString();
         fecha = fecha.substring(0, 16).replace("T", " ");
-        canvasRepo.agregarCanvas(id, nombre, idUser, figurasJson, fecha, fecha);
-        return id;
+
+        return canvasRepo.agregarCanvas(nombre, idUser, figurasJson, fecha, fecha);
     }
 
     @Override
@@ -49,7 +49,7 @@ public class CanvasServiceImpl implements CanvasService {
 
     @Override
     public List<Canvas> buscarCanvasDelUsuario(int idUser) {
-        return canvasRepo.buscarTodosCanvas().stream().filter(i -> i.getIdUser() == idUser).toList();
+        return canvasRepo.buscarCanvasDelUsuario(idUser);
     }
 
     @Override
@@ -89,5 +89,48 @@ public class CanvasServiceImpl implements CanvasService {
         String nombre = "Nuevo canvas " + contadorNombre;
         contadorNombre++;
         return nombre;
+    }
+
+    @Override
+    public String buscarFigurasVersion(int idCanvas, int idVersion) {
+        for (CanvasVersion version : canvasRepo.buscarVersiones(idCanvas)) {
+            if (version.getId() == idVersion) {
+                return version.getFigurasJson();
+            }
+        }
+        return canvasRepo.buscarFigurasJson(idCanvas);
+    }
+
+
+    @Override
+    public List<CanvasVersion> buscarVersiones(int idCanvas) {
+       return  canvasRepo.buscarVersiones(idCanvas);
+    }
+
+    @Override
+    public void guardarVersionAnterior(int id, String figurasNuevas) {
+        String figurasAnteriores=canvasRepo.buscarFigurasJson(id);
+        if(figurasAnteriores==null){
+            return;
+        }
+        if (figurasAnteriores.equals(figurasNuevas)==false){
+            String fecha= LocalDateTime.now().toString();
+            fecha=fecha.substring(0,16).replace("T", " ");
+            canvasRepo.guardarVersion(id,figurasAnteriores,fecha);
+        }
+    }
+    @Override
+    public List<Canvas> buscarCanvasPapelera(int idUser) {
+        return canvasRepo.buscarCanvasPapelera(idUser);
+    }
+
+    @Override
+    public void moverPapelera(int id) {
+        canvasRepo.moverPapelera(id);
+    }
+
+    @Override
+    public void restaurarCanvas(int id) {
+        canvasRepo.restaurarCanvas(id);
     }
 }

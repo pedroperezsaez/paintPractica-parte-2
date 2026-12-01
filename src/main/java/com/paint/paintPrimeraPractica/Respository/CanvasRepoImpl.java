@@ -1,6 +1,7 @@
 package com.paint.paintPrimeraPractica.Respository;
 
 import com.paint.paintPrimeraPractica.model.Canvas;
+import com.paint.paintPrimeraPractica.model.CanvasVersion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -45,17 +46,20 @@ public class CanvasRepoImpl implements CanvasRepo {
     }
 
     @Override
-    public void agregarCanvas(int id, String nombre, int idUser, String figurasJson,
-                              String fechaCreacion, String fechaModificacion) {
-       String sql="INSERT INTO canvas (id,nombre,id_user,figuras_json,fecha_creacion,fecha_modificacion) " +
-               "VALUES (?,?,?,?,?,?)";
-       jdbcTemplate.update(sql,id,nombre,idUser,figurasJson,fechaCreacion,fechaModificacion);
-    }
+    public int agregarCanvas(String nombre, int idUser, String figurasJson,
+                             String fechaCreacion, String fechaModificacion) {
+        String sql = "INSERT INTO canvas (nombre, id_user, figuras_json, fecha_creacion, fecha_modificacion) " +
+                "VALUES (?,?,?,?,?)";
 
+        jdbcTemplate.update(sql, nombre, idUser, figurasJson, fechaCreacion, fechaModificacion);
+
+        String sqlId = "SELECT id FROM canvas WHERE id_user = ? ORDER BY id DESC LIMIT 1";
+        return jdbcTemplate.queryForObject(sqlId, (rs, rn) -> rs.getInt("id"), idUser);
+    }
     @Override
     public void eliminarCanvas(int id) {
-      String sql="DELETE FROM canvas WHERE id= ?";
-      jdbcTemplate.update(sql,id);
+        jdbcTemplate.update("DELETE FROM canvas_version WHERE id_canvas = ?", id);
+        jdbcTemplate.update("DELETE FROM canvas WHERE id = ?", id);
     }
 
     @Override
@@ -101,4 +105,53 @@ public class CanvasRepoImpl implements CanvasRepo {
         String sql="UPDATE canvas SET fecha_modificacion = ? WHERE id = ?";
         jdbcTemplate.update(sql,fechaModificacion,id);
     }
+    @Override
+    public void guardarVersion(int idCanvas, String figurasJson, String fechaGuardado){
+        String sql= "INSERT INTO canvas_version (id_canvas, figuras_json, fecha_guardado) VALUES(?,?,?)";
+        jdbcTemplate.update(sql,idCanvas,figurasJson,fechaGuardado);
+
+    }
+
+    @Override
+    public List<CanvasVersion> buscarVersiones(int idCanvas) {
+        String sql= "SELECT * FROM canvas_version WHERE id_canvas=? ORDER BY id DESC";
+
+        return jdbcTemplate.query(sql,(rs,rn)->
+
+                new CanvasVersion(
+                        rs.getInt("id"),
+                        rs.getInt("id_canvas"),
+                        rs.getString("figuras_json"),
+                        rs.getString("fecha_guardado")
+                ),idCanvas);
+    }
+    @Override
+    public List<Canvas> buscarCanvasDelUsuario(int idUser) {
+        String sql = "SELECT * FROM canvas WHERE id_user = ? AND eliminado = 0";
+        return jdbcTemplate.query(sql, (rs, rn) ->
+                new Canvas(rs.getInt("id"), rs.getString("nombre"), rs.getInt("id_user"),
+                        rs.getString("figuras_json"), rs.getString("fecha_creacion"),
+                        rs.getString("fecha_modificacion")), idUser);
+    }
+
+    @Override
+    public List<Canvas> buscarCanvasPapelera(int idUser) {
+        String sql = "SELECT * FROM canvas WHERE id_user = ? AND eliminado = 1";
+        return jdbcTemplate.query(sql, (rs, rn) ->
+                new Canvas(rs.getInt("id"), rs.getString("nombre"), rs.getInt("id_user"),
+                        rs.getString("figuras_json"), rs.getString("fecha_creacion"),
+                        rs.getString("fecha_modificacion")), idUser);
+    }
+
+    @Override
+    public void moverPapelera(int id) {
+        jdbcTemplate.update("UPDATE canvas SET eliminado = 1 WHERE id = ?", id);
+    }
+
+    @Override
+    public void restaurarCanvas(int id) {
+        jdbcTemplate.update("UPDATE canvas SET eliminado = 0 WHERE id = ?", id);
+    }
+
+
 }

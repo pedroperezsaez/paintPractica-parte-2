@@ -89,28 +89,9 @@ export function crearContorno(figura) {
 }
 
 export function dibujar() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  for (const figura of figuras) {
-    const contorno = crearContorno(figura);
-
-    ctx.fillStyle = figura.color;
-    ctx.strokeStyle = figura.color;
-
-    if (figura.tieneRelleno) {
-      ctx.fill(contorno);
-    } else {
-      ctx.stroke(contorno);
-    }
-
-    if (figura === estado.figuraSeleccionada) {
-      ctx.strokeStyle = 'blue';
-      ctx.lineWidth = 3;
-      ctx.stroke(contorno);
-      ctx.lineWidth = 1;
-    }
-  }
+  dibujarLista(figuras, ctx);
 }
+
 
 export function actualizarLista() {
   const lista = document.getElementById('lista-figuras');
@@ -132,5 +113,32 @@ export function actualizarLista() {
     });
 
     lista.appendChild(elemento);
+  }
+}
+
+
+
+
+export function dibujarLista(lista, ctx) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (const figura of lista) {
+    const contorno = crearContorno(figura);
+
+    ctx.fillStyle = figura.color;
+    ctx.strokeStyle = figura.color;
+
+    if (figura.tieneRelleno) {
+      ctx.fill(contorno);
+    } else {
+      ctx.stroke(contorno);
+    }
+
+    if (figura === estado.figuraSeleccionada) {
+      ctx.strokeStyle = 'blue';
+      ctx.lineWidth = 3;
+      ctx.stroke(contorno);
+      ctx.lineWidth = 1;
+    }
   }
 }

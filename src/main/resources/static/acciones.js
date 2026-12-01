@@ -1,16 +1,18 @@
-import { figuras, formulario, estado, idCanvas } from './variables.js';
+import { figuras, formulario, estado, idCanvas, viendoVersion } from './variables.js';
 import { dibujar, actualizarLista, cambiarTamano } from './figuras.js';
 import { guardar, cargar } from './local.js';
-import {
-  historialBorrar,
-  historialBorrarTodo,
-  historialCambiar,
-  pintarHistorial,
-} from './historial.js';
+import { guardarHistorial } from './historial.js';
+
 
 const datosFiguras = document.getElementById('datosFiguras');
 
-if (cargar() == false) {
+let cargadoLocal = false;
+
+if (viendoVersion == false) {
+  cargadoLocal = cargar();
+}
+
+if (cargadoLocal == false) {
   const textoFiguras = datosFiguras.textContent.trim();
 
   if (textoFiguras !== '') {
@@ -24,11 +26,18 @@ if (cargar() == false) {
 
 actualizarLista();
 dibujar();
-pintarHistorial();
+//pintarHistorial();
 const formEliminar = document.getElementById('form-eliminar');
 
 if (formEliminar !== null) {
   formEliminar.addEventListener('submit', function () {
+    localStorage.removeItem('paint-' + idCanvas);
+  });
+}
+const formRecuperar = document.getElementById('form-recuperar');
+
+if (formRecuperar !== null) {
+  formRecuperar.addEventListener('submit', function () {
     localStorage.removeItem('paint-' + idCanvas);
   });
 }
@@ -39,13 +48,10 @@ if (botonBorrarFigura != null) {
     if (estado.figuraSeleccionada == null) {
       return;
     }
-    const posicion = figuras.indexOf(estado.figuraSeleccionada);
-    historialBorrar(
-      posicion,
-      estado.figuraSeleccionada,
-      'Borrar ' + estado.figuraSeleccionada.nombre,
-    );
-    figuras.splice(posicion, 1);
+   const posicion = figuras.indexOf(estado.figuraSeleccionada);
+   guardarHistorial('Borrar ' + estado.figuraSeleccionada.nombre);
+   figuras.splice(posicion, 1)
+
 
     estado.figuraSeleccionada = null;
     actualizarLista();
@@ -58,7 +64,7 @@ const botonBorrarTodo = document.getElementById('boton-borrar-todo');
 
 if (botonBorrarTodo != null) {
   botonBorrarTodo.addEventListener('click', function () {
-    historialBorrarTodo(figuras, 'Borrar todo');
+    guardarHistorial('Borrar todo');
     figuras.length = 0;
     estado.figuraSeleccionada = null;
     actualizarLista();
@@ -145,11 +151,7 @@ if (botonEditarFigura != null) {
       const color = document.getElementById('color-editar').value;
 
       const posicionFigura = figuras.indexOf(estado.figuraSeleccionada);
-      historialCambiar(
-        posicionFigura,
-        estado.figuraSeleccionada,
-        'Editar ' + estado.figuraSeleccionada.nombre,
-      );
+     guardarHistorial('Editar ' + estado.figuraSeleccionada.nombre);
 
       const movimientoX = x - estado.figuraSeleccionada.x;
       const movimientoY = y - estado.figuraSeleccionada.y;

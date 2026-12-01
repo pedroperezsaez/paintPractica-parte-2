@@ -26,6 +26,9 @@
     <nav
       class="d-flex justify-content-end align-items-center gap-2"
       id="navegacion">
+      <a class="boton-nav" th:href="@{/paint/papelera}">
+  <i class="bi bi-trash"></i> Papelera
+</a>
       <a
         class="boton-nav activa"
         id="boton-canvas"
@@ -63,7 +66,7 @@
     </div>
     <div
       id="canvas-datos"
-      th:attr="data-id=${canvasSeleccionado.id}, data-nombre=${canvasSeleccionado.nombre}"
+      th:attr="data-id=${canvasSeleccionado.id}, data-nombre=${canvasSeleccionado.nombre}, data-version=${versionSeleccionada}"
       th:if="${canvasSeleccionado != null}"></div>
 
     <div
@@ -172,7 +175,7 @@
           id="form-guardar"
           method="post"
           th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/guardar'}"
-          th:if="${esEditor}">
+          th:if="${esEditor and versionSeleccionada == 0}">
           <label
             class="form-label"
             for="nombre"
@@ -198,6 +201,15 @@
             Guardar canvas
           </button>
         </form>
+        <form
+  id="form-recuperar"
+  method="post"
+  th:if="${esEditor and versionSeleccionada != 0}"
+  th:action="@{/paint/{id}/recuperar/{v}(id=${canvasSeleccionado.id}, v=${versionSeleccionada})}">
+  <button class="boton-nav" type="submit">
+    Recuperar 
+  </button>
+</form>
 
         <div
           class="mt-2 d-flex gap-2"
@@ -216,9 +228,25 @@
         </div>
       </div>
     </div>
-    <div
-      class="panel"
-      id="historial"></div>
+  <div class="panel" id="historial" th:if="${canvasSeleccionado != null}">
+  <h4>Historial</h4>
+  <div class="d-flex flex-wrap gap-2">
+   <a class="version-card"
+   th:href="@{/paint/{id}(id=${canvasSeleccionado.id})}">
+  <canvas class="miniatura" width="140" height="140"
+          th:attr="data-figuras=${figurasActuales}"></canvas>
+  <p>Actual</p>
+</a>
+<a class="version-card"
+   th:each="v : ${versiones}"
+   th:href="@{/paint/{id}(id=${canvasSeleccionado.id}, version=${v.id})}">
+  <canvas class="miniatura" width="140" height="140"
+          th:attr="data-figuras=${v.figurasJson}"></canvas>
+  <p th:text="${v.fechaGuardado}"></p>
+</a>
+
+  </div>
+</div>
     <script
       id="datosFiguras"
       th:utext="${figurasJson}"

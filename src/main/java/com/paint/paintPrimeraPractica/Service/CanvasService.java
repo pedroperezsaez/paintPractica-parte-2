@@ -1,6 +1,7 @@
 package com.paint.paintPrimeraPractica.Service;
 
 import com.paint.paintPrimeraPractica.model.Canvas;
+import com.paint.paintPrimeraPractica.model.CanvasVersion;
 
 import java.util.List;
 
@@ -28,4 +29,12 @@ public interface CanvasService {
     void guardarFechaModificacion(int id);
 
     String nombreNuevoCanvas();
+    String buscarFigurasVersion(int idCanvas, int idVersion);
+
+    List<CanvasVersion> buscarVersiones(int idCanvas);
+    void guardarVersionAnterior(int id, String figurasNuevas);
+
+    List<Canvas> buscarCanvasPapelera(int idUser);
+    void moverPapelera(int id);
+    void restaurarCanvas(int id);
 }

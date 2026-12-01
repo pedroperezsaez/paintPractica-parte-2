@@ -1,5 +1,5 @@
-import { figuras, estado, historial } from './variables.js';
-import { dibujar, actualizarLista } from './figuras.js';
+import { canvas, figuras, estado, historial } from './variables.js';
+import { dibujar, dibujarLista, actualizarLista } from './figuras.js';
 import { guardar } from './local.js';
 
 function copiarFigura(figura) {
@@ -14,6 +14,20 @@ function fechaActual() {
   return new Date().toLocaleString('es-ES');
 }
 
+function aplicarFiguras(lista) {
+  figuras.length = 0;
+
+  for (const figura of lista) {
+    figuras.push(copiarFigura(figura));
+  }
+
+  estado.figuraSeleccionada = null;
+  actualizarLista();
+  dibujar();
+  guardar();
+  //pintarHistorial();
+}
+
 export function pintarHistorial() {
   const divHistorial = document.getElementById('historial');
 
@@ -26,12 +40,8 @@ export function pintarHistorial() {
     '</p>';
   html += '<ul class="list-unstyled">';
 
-  const posicionActual = historial.entradas.length - historial.deshacer.length;
-
-  let actual = posicionActual;
-  if (actual >= historial.entradas.length) {
-    actual = historial.entradas.length - 1;
-  }
+  const posicionActual = historial.deshacer.length;
+  const actual = posicionActual - 1;
 
   for (let i = 0; i < historial.entradas.length; i++) {
     const entrada = historial.entradas[i];
@@ -59,64 +69,19 @@ export function pintarHistorial() {
   divHistorial.innerHTML = html;
 }
 
-function anadirEntrada(texto) {
+export function guardarHistorial(texto) {
   const fecha = fechaActual();
+
+  historial.deshacer.push({
+    figuras: copiarFiguras(figuras),
+    texto: texto,
+    fecha: fecha,
+  });
+
   historial.rehacer.length = 0;
   historial.entradas.push({ texto: texto, fecha: fecha });
-  return fecha;
-}
 
-export function historialCrear(posicion, figura, texto) {
-  const fecha = anadirEntrada(texto);
-  historial.deshacer.push({
-    tipo: 'crear',
-    posicion: posicion,
-    figura: copiarFigura(figura),
-    texto: texto,
-    fecha: fecha,
-  });
-  guardar();
-  pintarHistorial();
-}
-
-export function historialBorrar(posicion, figura, texto) {
-  const fecha = anadirEntrada(texto);
-  historial.deshacer.push({
-    tipo: 'borrar',
-    posicion: posicion,
-    figura: copiarFigura(figura),
-    texto: texto,
-    fecha: fecha,
-  });
-  guardar();
-  pintarHistorial();
-}
-
-export function historialCambiar(posicion, figuraAntes, texto) {
-  const fecha = anadirEntrada(texto);
-  historial.deshacer.push({
-    tipo: 'cambiar',
-    posicion: posicion,
-    figuraAntes: copiarFigura(figuraAntes),
-    figuraDespues: null,
-    texto: texto,
-    fecha: fecha,
-  });
-  guardar();
-  pintarHistorial();
-}
-
-export function historialBorrarTodo(figurasAntes, texto) {
-  const fecha = anadirEntrada(texto);
-  historial.deshacer.push({
-    tipo: 'borrarTodo',
-    figurasAntes: copiarFiguras(figurasAntes),
-    figurasDespues: null,
-    texto: texto,
-    fecha: fecha,
-  });
-  guardar();
-  pintarHistorial();
+  //pintarHistorial();
 }
 
 export function deshacer() {
@@ -126,37 +91,13 @@ export function deshacer() {
 
   const entrada = historial.deshacer.pop();
 
-  if (entrada.tipo === 'crear') {
-    const figuraQuitada = figuras.splice(entrada.posicion, 1)[0];
-    entrada.figura = copiarFigura(figuraQuitada);
-    historial.rehacer.push(entrada);
-  }
+  historial.rehacer.push({
+    figuras: copiarFiguras(figuras),
+    texto: entrada.texto,
+    fecha: entrada.fecha,
+  });
 
-  if (entrada.tipo === 'borrar') {
-    figuras.splice(entrada.posicion, 0, copiarFigura(entrada.figura));
-    historial.rehacer.push(entrada);
-  }
-
-  if (entrada.tipo === 'cambiar') {
-    entrada.figuraDespues = copiarFigura(figuras[entrada.posicion]);
-    figuras[entrada.posicion] = copiarFigura(entrada.figuraAntes);
-    historial.rehacer.push(entrada);
-  }
-
-  if (entrada.tipo === 'borrarTodo') {
-    entrada.figurasDespues = copiarFiguras(figuras);
-    figuras.length = 0;
-    for (const figura of entrada.figurasAntes) {
-      figuras.push(copiarFigura(figura));
-    }
-    historial.rehacer.push(entrada);
-  }
-
-  estado.figuraSeleccionada = null;
-  actualizarLista();
-  dibujar();
-  guardar();
-  pintarHistorial();
+  aplicarFiguras(entrada.figuras);
 }
 
 export function rehacer() {
@@ -166,37 +107,13 @@ export function rehacer() {
 
   const entrada = historial.rehacer.pop();
 
-  if (entrada.tipo === 'crear') {
-    figuras.splice(entrada.posicion, 0, copiarFigura(entrada.figura));
-    historial.deshacer.push(entrada);
-  }
+  historial.deshacer.push({
+    figuras: copiarFiguras(figuras),
+    texto: entrada.texto,
+    fecha: entrada.fecha,
+  });
 
-  if (entrada.tipo === 'borrar') {
-    const figuraQuitada = figuras.splice(entrada.posicion, 1)[0];
-    entrada.figura = copiarFigura(figuraQuitada);
-    historial.deshacer.push(entrada);
-  }
-
-  if (entrada.tipo === 'cambiar') {
-    entrada.figuraAntes = copiarFigura(figuras[entrada.posicion]);
-    figuras[entrada.posicion] = copiarFigura(entrada.figuraDespues);
-    historial.deshacer.push(entrada);
-  }
-
-  if (entrada.tipo === 'borrarTodo') {
-    entrada.figurasAntes = copiarFiguras(figuras);
-    figuras.length = 0;
-    for (const figura of entrada.figurasDespues) {
-      figuras.push(copiarFigura(figura));
-    }
-    historial.deshacer.push(entrada);
-  }
-
-  estado.figuraSeleccionada = null;
-  actualizarLista();
-  dibujar();
-  guardar();
-  pintarHistorial();
+  aplicarFiguras(entrada.figuras);
 }
 
 window.addEventListener('keydown', function (event) {
@@ -210,3 +127,24 @@ window.addEventListener('keydown', function (event) {
     rehacer();
   }
 });
+
+export function dibujarMiniaturas() {
+  const miniaturas = document.querySelectorAll('.miniatura');
+
+  for (const miniatura of miniaturas) {
+    const texto = miniatura.getAttribute('data-figuras');
+
+    if (texto === null || texto === '') {
+      continue;
+    }
+
+    const lista = JSON.parse(texto);
+    const ctx = miniatura.getContext('2d');
+
+    ctx.scale(miniatura.width / canvas.width, miniatura.height / canvas.height);
+    ctx.lineWidth = 4;
+    dibujarLista(lista, ctx);
+  }
+}
+
+dibujarMiniaturas();

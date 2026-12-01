@@ -1,6 +1,6 @@
 import { canvas, ctx, figuras, formulario, estado } from './variables.js';
 import { guardar } from './local.js';
-import { historialCrear, historialCambiar } from './historial.js';
+import { guardarHistorial } from './historial.js';
 import {
   crearContorno,
   dibujar,
@@ -116,7 +116,7 @@ canvas.addEventListener('mousedown', function (event) {
       formulario.innerHTML = '';
     }
 
-    historialCrear(figuras.length, figura, 'Crear ' + figura.nombre);
+  guardarHistorial('Crear ' + figura.nombre);
     figuras.push(figura);
 
     actualizarLista();
@@ -162,7 +162,7 @@ canvas.addEventListener('mousemove', function (event) {
   }
 
   if (estado.yaRegistrado === false) {
-    historialCambiar(figuras.indexOf(figura), figura, 'Mover ' + figura.nombre);
+   guardarHistorial('Mover ' + figura.nombre);
     estado.yaRegistrado = true;
   }
 
@@ -231,9 +231,7 @@ canvas.addEventListener('wheel', function (event) {
   if (tamano < 10) {
     tamano = 10;
   }
-  historialCambiar(
-    figuras.indexOf(estado.figuraSeleccionada),
-    estado.figuraSeleccionada,
+  guardarHistorial(
     'Redimensionar ' + estado.figuraSeleccionada.nombre,
   );
   cambiarTamano(estado.figuraSeleccionada, tamano);
