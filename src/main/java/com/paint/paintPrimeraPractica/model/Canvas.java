@@ -8,8 +8,12 @@ public class Canvas {
     private String fechaCreacion;
     private String fechaModificacion;
     private int numObjetos;
+    private boolean publico;
 
-    public Canvas(int id, String nombre, int idUser, String figurasJson, String fechaCreacion, String fechaModificacion) {
+
+
+    public Canvas(int id, String nombre, int idUser, String figurasJson, String fechaCreacion, String fechaModificacion,
+                  boolean publico) {
         this.id = id;
         this.nombre = nombre;
         this.idUser = idUser;
@@ -17,6 +21,18 @@ public class Canvas {
         this.fechaCreacion = fechaCreacion;
         this.fechaModificacion = fechaModificacion;
         this.numObjetos = 0;
+        this.publico=publico;
+
+
+    }
+
+
+    public boolean isPublico() {
+        return publico;
+    }
+
+    public void setPublico(boolean publico) {
+        this.publico = publico;
     }
 
     public String getFechaCreacion() {

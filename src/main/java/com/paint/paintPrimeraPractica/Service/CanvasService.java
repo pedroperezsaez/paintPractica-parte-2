@@ -1,6 +1,7 @@
 package com.paint.paintPrimeraPractica.Service;
 
 import com.paint.paintPrimeraPractica.model.Canvas;
+import com.paint.paintPrimeraPractica.model.CanvasPermiso;
 import com.paint.paintPrimeraPractica.model.CanvasVersion;
 
 import java.util.List;
@@ -37,4 +38,15 @@ public interface CanvasService {
     List<Canvas> buscarCanvasPapelera(int idUser);
     void moverPapelera(int id);
     void restaurarCanvas(int id);
+    List<Canvas> buscarCanvasVisibles(int idUser);
+
+    boolean puedeVer(int id, int idUser);
+
+    void hacerPublico(int id, boolean publico);
+
+    void compartir(int idCanvas, String username);
+
+    void descompartir(int idCanvas, int idUser);
+
+    List<CanvasPermiso> buscarCompartidos(int idCanvas);
 }

@@ -1,6 +1,7 @@
 package com.paint.paintPrimeraPractica.Respository;
 
 import com.paint.paintPrimeraPractica.model.Canvas;
+import com.paint.paintPrimeraPractica.model.CanvasPermiso;
 import com.paint.paintPrimeraPractica.model.CanvasVersion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,15 +22,16 @@ public class CanvasRepoImpl implements CanvasRepo {
 
     @Override
     public Canvas buscarCanvas(int id) {
-      String sql= "SELECT * FROM canvas WHERE id= ?";
-        return jdbcTemplate.queryForObject(sql, (rs, rn)->{
-            Canvas canvas=new Canvas(rs.getInt("id"),rs.getString("nombre"),
+        String sql = "SELECT * FROM canvas WHERE id= ?";
+        return jdbcTemplate.queryForObject(sql, (rs, rn) -> {
+            Canvas canvas = new Canvas(rs.getInt("id"), rs.getString("nombre"),
                     rs.getInt("id_user"),
                     rs.getString("figuras_json"),
                     rs.getString("fecha_creacion"),
-                    rs.getString("fecha_modificacion"));
-          return  canvas;
-        },id);
+                    rs.getString("fecha_modificacion"),
+                    rs.getBoolean("publico"));
+            return canvas;
+        }, id);
     }
 
     @Override
@@ -40,7 +42,8 @@ public class CanvasRepoImpl implements CanvasRepo {
                    rs.getString("nombre"),rs.getInt("id_user"),
                    rs.getString("figuras_json"),
                    rs.getString("fecha_creacion"),
-                   rs.getString("fecha_modificacion"));
+                   rs.getString("fecha_modificacion"),
+                   rs.getBoolean("publico"));
            return canvas;
        });
     }
@@ -58,6 +61,7 @@ public class CanvasRepoImpl implements CanvasRepo {
     }
     @Override
     public void eliminarCanvas(int id) {
+        jdbcTemplate.update("DELETE FROM canvas_permiso WHERE id_canvas = ?", id);
         jdbcTemplate.update("DELETE FROM canvas_version WHERE id_canvas = ?", id);
         jdbcTemplate.update("DELETE FROM canvas WHERE id = ?", id);
     }
@@ -131,7 +135,7 @@ public class CanvasRepoImpl implements CanvasRepo {
         return jdbcTemplate.query(sql, (rs, rn) ->
                 new Canvas(rs.getInt("id"), rs.getString("nombre"), rs.getInt("id_user"),
                         rs.getString("figuras_json"), rs.getString("fecha_creacion"),
-                        rs.getString("fecha_modificacion")), idUser);
+                        rs.getString("fecha_modificacion"), rs.getBoolean("publico")),idUser);
     }
 
     @Override
@@ -140,7 +144,7 @@ public class CanvasRepoImpl implements CanvasRepo {
         return jdbcTemplate.query(sql, (rs, rn) ->
                 new Canvas(rs.getInt("id"), rs.getString("nombre"), rs.getInt("id_user"),
                         rs.getString("figuras_json"), rs.getString("fecha_creacion"),
-                        rs.getString("fecha_modificacion")), idUser);
+                        rs.getString("fecha_modificacion"), rs.getBoolean("publico")),idUser);
     }
 
     @Override
@@ -151,6 +155,47 @@ public class CanvasRepoImpl implements CanvasRepo {
     @Override
     public void restaurarCanvas(int id) {
         jdbcTemplate.update("UPDATE canvas SET eliminado = 0 WHERE id = ?", id);
+    }
+
+    @Override
+    public List<Integer> buscarCanvasCompartidos(int idUser) {
+       String sql= "SELECT id_canvas FROM canvas_permiso WHERE id_user =?";
+       return jdbcTemplate.query(sql,(rs,rn)->rs.getInt("id_canvas"),idUser);
+    }
+
+    @Override
+    public void hacerPublico(int id, boolean publico) {
+        String sql="UPDATE canvas SET publico = ? WHERE id = ?";
+    jdbcTemplate.update(sql,publico,id);
+    }
+
+
+        @Override
+        public void compartir(int idCanvas, int idUser) {
+            jdbcTemplate.update("INSERT INTO canvas_permiso (id_canvas, id_user) VALUES (?,?)",
+                    idCanvas, idUser);
+        }
+
+
+
+    @Override
+    public void descompartir(int idCanvas, int idUser) {
+        jdbcTemplate.update("DELETE FROM canvas_permiso WHERE id_canvas = ? AND id_user = ?",
+                idCanvas, idUser);
+    }
+
+    @Override
+    public List<CanvasPermiso> buscarCompartidos(int idCanvas) {
+        String sql = "SELECT users.id, users.username FROM canvas_permiso " +
+                "JOIN users ON users.id = canvas_permiso.id_user " +
+                "WHERE canvas_permiso.id_canvas = ?";
+        return jdbcTemplate.query(sql, (rs, rn) ->
+                new CanvasPermiso(rs.getInt("id"), rs.getString("username")), idCanvas);
+    }
+    @Override
+    public boolean existePermiso(int idCanvas, int idUser) {
+        String sql = "SELECT id FROM canvas_permiso WHERE id_canvas = ? AND id_user = ?";
+        return !jdbcTemplate.query(sql, (rs, rn) -> rs.getInt("id"), idCanvas, idUser).isEmpty();
     }
 
 

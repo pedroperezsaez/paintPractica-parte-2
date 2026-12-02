@@ -1,18 +1,24 @@
 package com.paint.paintPrimeraPractica.Service;
 
 import com.paint.paintPrimeraPractica.Respository.CanvasRepo;
+import com.paint.paintPrimeraPractica.Respository.UserRepo;
 import com.paint.paintPrimeraPractica.model.Canvas;
+import com.paint.paintPrimeraPractica.model.CanvasPermiso;
 import com.paint.paintPrimeraPractica.model.CanvasVersion;
+import com.paint.paintPrimeraPractica.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class CanvasServiceImpl implements CanvasService {
     @Autowired
     CanvasRepo canvasRepo;
+    @Autowired
+    UserRepo userRepo;
 
     int contador = 4;
     int contadorNombre = 1;
@@ -132,5 +138,70 @@ public class CanvasServiceImpl implements CanvasService {
     @Override
     public void restaurarCanvas(int id) {
         canvasRepo.restaurarCanvas(id);
+    }
+
+    @Override
+    public List<Canvas> buscarCanvasVisibles(int idUser) {
+        List<Integer> compartidos = canvasRepo.buscarCanvasCompartidos(idUser);
+        List<Canvas> visibles = new ArrayList<>();
+
+        for (Canvas canvas : canvasRepo.buscarTodosCanvas()) {
+            if (canvas.getIdUser() == idUser || canvas.isPublico() || compartidos.contains(canvas.getId())) {
+                visibles.add(canvas);
+            }
+        }
+
+        return visibles;
+    }
+
+    @Override
+    public boolean puedeVer(int id, int idUser) {
+        Canvas canvas = canvasRepo.buscarCanvas(id);
+
+        if (canvas.getIdUser() == idUser) {
+            return true;
+        }
+        if (canvas.isPublico()) {
+            return true;
+        }
+        for (int idCanvas : canvasRepo.buscarCanvasCompartidos(idUser)) {
+            if (idCanvas == id) {
+                return true;
+            }
+        }
+
+
+        return false;
+    }
+
+    @Override
+    public void hacerPublico(int id, boolean publico) {
+        canvasRepo.hacerPublico(id, publico);
+    }
+    @Override
+    public void compartir(int idCanvas, String username) {
+        User user = userRepo.buscarUser(username.trim());
+
+        if (user == null) {
+            return;
+        }
+        if (canvasRepo.buscarIdUser(idCanvas) == user.getId()) {
+            return;
+        }
+        if (canvasRepo.existePermiso(idCanvas, user.getId())) {
+            return;
+        }
+
+        canvasRepo.compartir(idCanvas, user.getId());
+    }
+
+    @Override
+    public void descompartir(int idCanvas, int idUser) {
+        canvasRepo.descompartir(idCanvas, idUser);
+    }
+
+    @Override
+    public List<CanvasPermiso> buscarCompartidos(int idCanvas) {
+        return canvasRepo.buscarCompartidos(idCanvas);
     }
 }

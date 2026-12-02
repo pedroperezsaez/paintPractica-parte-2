@@ -1,6 +1,7 @@
 package com.paint.paintPrimeraPractica.Respository;
 
 import com.paint.paintPrimeraPractica.model.Canvas;
+import com.paint.paintPrimeraPractica.model.CanvasPermiso;
 import com.paint.paintPrimeraPractica.model.CanvasVersion;
 
 import java.util.List;
@@ -32,7 +33,12 @@ public interface CanvasRepo {
     List<Canvas> buscarCanvasPapelera(int idUser);
     void moverPapelera(int id);
     void restaurarCanvas(int id);
-
+    List<Integer> buscarCanvasCompartidos(int idUser);
+    void hacerPublico(int id, boolean publico);
+    void compartir(int idCanvas, int idUser);
+    void descompartir(int idCanvas, int idUser);
+    List<CanvasPermiso> buscarCompartidos(int idCanvas);
+    boolean existePermiso(int idCanvas, int idUser);
 
 
 }

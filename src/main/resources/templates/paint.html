@@ -227,26 +227,55 @@
           </form>
         </div>
       </div>
-    </div>
-  <div class="panel" id="historial" th:if="${canvasSeleccionado != null}">
-  <h4>Historial</h4>
-  <div class="d-flex flex-wrap gap-2">
-   <a class="version-card"
-   th:href="@{/paint/{id}(id=${canvasSeleccionado.id})}">
-  <canvas class="miniatura" width="140" height="140"
-          th:attr="data-figuras=${figurasActuales}"></canvas>
-  <p>Actual</p>
-</a>
-<a class="version-card"
-   th:each="v : ${versiones}"
-   th:href="@{/paint/{id}(id=${canvasSeleccionado.id}, version=${v.id})}">
-  <canvas class="miniatura" width="140" height="140"
-          th:attr="data-figuras=${v.figurasJson}"></canvas>
-  <p th:text="${v.fechaGuardado}"></p>
-</a>
+    
+ <div class="panel" th:if="${esEditor}">
+        <h4>Compartir</h4>
 
-  </div>
-</div>
+        <p th:text="${canvasSeleccionado.publico ? 'Ahora: público' : 'Ahora: privado'}"></p>
+
+        <form method="post"
+              th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/publico'}">
+          <button class="boton-nav" name="publico" value="true" type="submit">Público</button>
+          <button class="boton-nav" name="publico" value="false" type="submit">Privado</button>
+        </form>
+
+        <form class="mt-2" method="post"
+              th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/compartir'}">
+          <input class="form-control mb-2" name="username" placeholder="usuario" />
+          <button class="boton-nav" type="submit">Compartir</button>
+        </form>
+
+        <ul class="mt-2">
+          <li th:each="p : ${compartidos}" class="d-flex align-items-center gap-2">
+            <span th:text="${p.username}">usuario</span>
+            <form method="post"
+                  th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/descompartir/' + ${p.idUser}}">
+              <button class="boton-nav" type="submit">Quitar</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>             
+
+    <div class="panel" id="historial" th:if="${canvasSeleccionado != null}">
+      <h4>Historial</h4>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="version-card"
+           th:href="@{/paint/{id}(id=${canvasSeleccionado.id})}">
+          <canvas class="miniatura" width="140" height="140"
+                  th:attr="data-figuras=${figurasActuales}"></canvas>
+          <p>Actual</p>
+        </a>
+        <a class="version-card"
+           th:each="v : ${versiones}"
+           th:href="@{/paint/{id}(id=${canvasSeleccionado.id}, version=${v.id})}">
+          <canvas class="miniatura" width="140" height="140"
+                  th:attr="data-figuras=${v.figurasJson}"></canvas>
+          <p th:text="${v.fechaGuardado}"></p>
+        </a>
+      </div>
+    </div>
+    
     <script
       id="datosFiguras"
       th:utext="${figurasJson}"
