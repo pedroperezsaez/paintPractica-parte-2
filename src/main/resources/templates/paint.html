@@ -207,13 +207,13 @@
   th:if="${esEditor and versionSeleccionada != 0}"
   th:action="@{/paint/{id}/recuperar/{v}(id=${canvasSeleccionado.id}, v=${versionSeleccionada})}">
   <button class="boton-nav" type="submit">
-    Recuperar 
+    Recuperar
   </button>
 </form>
 
         <div
-          class="mt-2 d-flex gap-2"
-          th:if="${esEditor}">
+                            class="mt-2 d-flex gap-2"
+                  th:if="${esDuenyo}">
           <form
             id="form-eliminar"
             method="post"
@@ -227,35 +227,41 @@
           </form>
         </div>
       </div>
-    
- <div class="panel" th:if="${esEditor}">
-        <h4>Compartir</h4>
 
-        <p th:text="${canvasSeleccionado.publico ? 'Ahora: público' : 'Ahora: privado'}"></p>
+        <div class="panel" th:if="${esDuenyo}">
+            <h4>Compartir</h4>
 
-        <form method="post"
-              th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/publico'}">
-          <button class="boton-nav" name="publico" value="true" type="submit">Público</button>
-          <button class="boton-nav" name="publico" value="false" type="submit">Privado</button>
-        </form>
+            <p th:text="${canvasSeleccionado.publico ? 'Ahora: público' : 'Ahora: privado'}"></p>
 
-        <form class="mt-2" method="post"
-              th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/compartir'}">
-          <input class="form-control mb-2" name="username" placeholder="usuario" />
-          <button class="boton-nav" type="submit">Compartir</button>
-        </form>
-
-        <ul class="mt-2">
-          <li th:each="p : ${compartidos}" class="d-flex align-items-center gap-2">
-            <span th:text="${p.username}">usuario</span>
             <form method="post"
-                  th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/descompartir/' + ${p.idUser}}">
-              <button class="boton-nav" type="submit">Quitar</button>
+                  th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/publico'}">
+                <button class="boton-nav" name="publico" value="true" type="submit">Público</button>
+                <button class="boton-nav" name="publico" value="false" type="submit">Privado</button>
             </form>
-          </li>
-        </ul>
-      </div>
-    </div>             
+
+            <form class="mt-2" method="post"
+                  th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/compartir'}">
+                <input class="form-control mb-2" name="username" placeholder="usuario" />
+                <select class="form-control mb-2" name="puedeEditar">
+                    <option value="false">Lectura</option>
+                    <option value="true">Escritura</option>
+                </select>
+                <button class="boton-nav" type="submit">Compartir</button>
+            </form>
+
+            <ul class="mt-2">
+                <li th:each="p : ${compartidos}" class="d-flex align-items-center gap-2">
+                    <span th:text="${p.username}">usuario</span>
+                    <span th:if="${p.puedeEditar == true}">(escritura)</span>
+                    <span th:if="${p.puedeEditar == false}">(lectura)</span>
+                    <form method="post"
+                          th:action="@{'/paint/' + ${canvasSeleccionado.id} + '/descompartir/' + ${p.idUser}}">
+                        <button class="boton-nav" type="submit">Quitar</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
 
     <div class="panel" id="historial" th:if="${canvasSeleccionado != null}">
       <h4>Historial</h4>
@@ -275,7 +281,7 @@
         </a>
       </div>
     </div>
-    
+
     <script
       id="datosFiguras"
       th:utext="${figurasJson}"

@@ -29,5 +29,6 @@ CREATE TABLE canvas_permiso (
     id_canvas INT NOT NULL,
     id_user INT NOT NULL,
     FOREIGN KEY (id_canvas) REFERENCES canvas(id),
-    FOREIGN KEY (id_user) REFERENCES users(id)
+    FOREIGN KEY (id_user) REFERENCES users(id),
+    puede_editar BOOLEAN NOT NULL DEFAULT 0
 );

@@ -35,10 +35,12 @@ public interface CanvasRepo {
     void restaurarCanvas(int id);
     List<Integer> buscarCanvasCompartidos(int idUser);
     void hacerPublico(int id, boolean publico);
-    void compartir(int idCanvas, int idUser);
+    void compartir(int idCanvas, int idUser, boolean puedeEditar);
     void descompartir(int idCanvas, int idUser);
     List<CanvasPermiso> buscarCompartidos(int idCanvas);
     boolean existePermiso(int idCanvas, int idUser);
+    void actualizarPermiso(int idCanvas, int idUser, boolean puedeEditar);
+    boolean puedeEditar(int idCanvas, int idUser);
 
 
 }

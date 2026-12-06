@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.JDBCType;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -170,11 +171,11 @@ public class CanvasRepoImpl implements CanvasRepo {
     }
 
 
-        @Override
-        public void compartir(int idCanvas, int idUser) {
-            jdbcTemplate.update("INSERT INTO canvas_permiso (id_canvas, id_user) VALUES (?,?)",
-                    idCanvas, idUser);
-        }
+    @Override
+    public void compartir(int idCanvas, int idUser, boolean puedeEditar) {
+        String sql = "INSERT INTO canvas_permiso (id_canvas, id_user, puede_editar) VALUES (?,?,?)";
+        jdbcTemplate.update(sql, idCanvas, idUser, puedeEditar);
+    }
 
 
 
@@ -184,18 +185,37 @@ public class CanvasRepoImpl implements CanvasRepo {
                 idCanvas, idUser);
     }
 
-    @Override
     public List<CanvasPermiso> buscarCompartidos(int idCanvas) {
-        String sql = "SELECT users.id, users.username FROM canvas_permiso " +
+        String sql = "SELECT users.id, users.username, canvas_permiso.puede_editar " +
+                "FROM canvas_permiso " +
                 "JOIN users ON users.id = canvas_permiso.id_user " +
                 "WHERE canvas_permiso.id_canvas = ?";
-        return jdbcTemplate.query(sql, (rs, rn) ->
-                new CanvasPermiso(rs.getInt("id"), rs.getString("username")), idCanvas);
+
+        return jdbcTemplate.query(sql, (rs, rn) -> {
+            CanvasPermiso permiso = new CanvasPermiso(
+                    rs.getInt("id"),
+                    rs.getString("username"),
+                    rs.getBoolean("puede_editar"));
+            return permiso;
+        }, idCanvas);
     }
     @Override
     public boolean existePermiso(int idCanvas, int idUser) {
         String sql = "SELECT id FROM canvas_permiso WHERE id_canvas = ? AND id_user = ?";
         return !jdbcTemplate.query(sql, (rs, rn) -> rs.getInt("id"), idCanvas, idUser).isEmpty();
+    }
+
+    @Override
+    public void actualizarPermiso(int idCanvas, int idUser, boolean puedeEditar) {
+        String sql = "UPDATE canvas_permiso SET puede_editar = ? WHERE id_canvas = ? AND id_user = ?";
+        jdbcTemplate.update(sql, puedeEditar, idCanvas, idUser);
+    }
+
+    @Override
+    public boolean puedeEditar(int idCanvas, int idUser) {
+        String sql = "SELECT id FROM canvas_permiso WHERE id_canvas = ? AND id_user = ? AND puede_editar = 1";
+        return  !jdbcTemplate.query(sql,(rs,rn)->rs.getInt("id"),
+                idCanvas,idUser).isEmpty();
     }
 
 

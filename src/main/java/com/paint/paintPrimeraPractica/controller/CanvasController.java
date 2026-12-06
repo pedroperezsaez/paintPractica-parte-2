@@ -22,9 +22,11 @@ public class CanvasController {
     @GetMapping("/paint")
     public String mostrarPaint(Model model, HttpSession session) {
         int idUser = (int) session.getAttribute("idUser");
+
         model.addAttribute("todosLosCanvasUsuario", canvasService.buscarCanvasDelUsuario(idUser));
         model.addAttribute("todosLosCanvas", canvasService.buscarTodosCanvas());
         model.addAttribute("idUser", idUser);
+        model.addAttribute("esDuenyo", false);
         model.addAttribute("esEditor", false);
         model.addAttribute("figurasJson", "[]");
 
@@ -40,8 +42,17 @@ public class CanvasController {
         if (!canvasService.puedeVer(id, idUser)) {
             return "redirect:/paint";
         }
+
         Canvas canvas = canvasService.buscarCanvas(id);
-        boolean esEditor = canvasService.buscarIdUser(id) == idUser;
+        boolean esDuenyo=canvas.getIdUser()==idUser;
+        boolean esEditor;
+
+        if (esDuenyo) {
+            esEditor = true;
+        } else {
+            esEditor = canvasService.puedeEditar(id, idUser);
+        }
+        model.addAttribute("esDuenyo",esDuenyo);
 
         model.addAttribute("canvasSeleccionado", canvas);
         model.addAttribute("todosLosCanvasUsuario", canvasService.buscarCanvasDelUsuario(idUser));
@@ -62,7 +73,8 @@ public class CanvasController {
     public String eliminarCanvas(@PathVariable int id, HttpSession session) {
         int idUser = (int) session.getAttribute("idUser");
 
-        if (canvasService.buscarCanvas(id) == null || canvasService.buscarIdUser(id) != idUser) {
+
+        if (canvasService.buscarIdUser(id) != idUser) {
             return "redirect:/paint";
         }
         canvasService.moverPapelera(id);
@@ -73,7 +85,7 @@ public class CanvasController {
     public String guardarCanvas(@PathVariable int id, @RequestParam String figuras,
                                 @RequestParam String nombre, HttpSession session) {
         int idUser = (int) session.getAttribute("idUser");
-        if (canvasService.buscarCanvas(id) == null || canvasService.buscarIdUser(id) != idUser) {
+        if (!canvasService.puedeEditar(id, idUser)) {
             return "redirect:/paint";
         }
         nombre = nombre.trim();
@@ -123,7 +135,7 @@ public class CanvasController {
                                     HttpSession session) {
         int idUser = (int) session.getAttribute("idUser");
 
-        if (canvasService.buscarIdUser(id) != idUser) {
+        if (!canvasService.puedeEditar(id, idUser)) {
             return "redirect:/paint";
         }
 
@@ -137,9 +149,9 @@ public class CanvasController {
 @PostMapping("/paint/{id}/recuperar/{idVersion}")
     public String recuperarVersion(@PathVariable int id, @PathVariable int idVersion, HttpSession session){
         int idUser=(int) session.getAttribute("idUser");
-        if (canvasService.buscarCanvas(id)==null || canvasService.buscarIdUser(id)!=idUser){
-            return "redirect:/paint";
-        }
+    if (!canvasService.puedeEditar(id, idUser)) {
+        return "redirect:/paint";
+    }
         String figuras=canvasService.buscarFigurasVersion(id,idVersion);
         canvasService.guardarVersionAnterior(id,figuras);
         canvasService.guardarFechaModificacion(id);
@@ -180,22 +192,29 @@ public class CanvasController {
         canvasService.hacerPublico(id,publico);
         return "redirect:/paint/"+id;
 }
-@PostMapping("/paint/{id}/compartir")
-    public String compartirCanvas(@PathVariable int id, @RequestParam String username, HttpSession session){
-        int idUser=(int) session.getAttribute("idUser");
-        if(canvasService.buscarIdUser(id)!=idUser){
-            return "redirect:/paint/"+id;
+
+    @PostMapping("/paint/{id}/compartir")
+    public String compartirCanvas(@PathVariable int id,
+                                  @RequestParam String username,
+                                  @RequestParam boolean puedeEditar,
+                                  HttpSession session) {
+        int idUser = (int) session.getAttribute("idUser");
+
+        if (canvasService.buscarIdUser(id) != idUser) {
+            return "redirect:/paint/" + id;
         }
-        canvasService.compartir(id,username);
-        return "redirect:/paint/"+id;
-}
-@PostMapping("/paint/{id}/descompartir/{idCompartido}")
-    public String descompartirCanvas(@PathVariable int id, @PathVariable int idCompartido, HttpSession session){
-        int idUser  =(int) session.getAttribute("idUser");
-        if(canvasService.buscarIdUser(id) !=idUser){
-            return "redirect:/paint/";
+        canvasService.compartir(id, username, puedeEditar);
+        return "redirect:/paint/" + id;
+    }
+    @PostMapping("/paint/{id}/descompartir/{idCompartido}")
+    public String descompartirCanvas(@PathVariable int id, @PathVariable int idCompartido,
+                                     HttpSession session) {
+        int idUser = (int) session.getAttribute("idUser");
+
+        if (canvasService.buscarIdUser(id) != idUser) {
+            return "redirect:/paint/" + id;
         }
-        canvasService.descompartir(id,idCompartido);
-        return "redirect:/paint/"+id;
-}
+        canvasService.descompartir(id, idCompartido);
+        return "redirect:/paint/" + id;
+    }
 }

@@ -179,7 +179,7 @@ public class CanvasServiceImpl implements CanvasService {
         canvasRepo.hacerPublico(id, publico);
     }
     @Override
-    public void compartir(int idCanvas, String username) {
+    public void compartir(int idCanvas, String username, boolean puedeEditar) {
         User user = userRepo.buscarUser(username.trim());
 
         if (user == null) {
@@ -189,10 +189,24 @@ public class CanvasServiceImpl implements CanvasService {
             return;
         }
         if (canvasRepo.existePermiso(idCanvas, user.getId())) {
+            canvasRepo.actualizarPermiso(idCanvas, user.getId(), puedeEditar);
             return;
         }
 
-        canvasRepo.compartir(idCanvas, user.getId());
+        canvasRepo.compartir(idCanvas, user.getId(), puedeEditar);
+    }
+
+    @Override
+    public boolean puedeEditar(int id, int idUser) {
+        Canvas canvas = canvasRepo.buscarCanvas(id);
+
+        if (canvas.getIdUser() == idUser) {
+            return true;
+        }
+        if (canvas.isPublico()) {
+            return true;
+        }
+        return canvasRepo.puedeEditar(id, idUser);
     }
 
     @Override

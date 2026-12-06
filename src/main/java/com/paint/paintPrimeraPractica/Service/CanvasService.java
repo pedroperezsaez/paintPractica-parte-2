@@ -44,9 +44,10 @@ public interface CanvasService {
 
     void hacerPublico(int id, boolean publico);
 
-    void compartir(int idCanvas, String username);
+    void compartir(int idCanvas, String username,boolean puedeEditar);
 
     void descompartir(int idCanvas, int idUser);
 
     List<CanvasPermiso> buscarCompartidos(int idCanvas);
+    boolean puedeEditar(int id, int idUser);
 }
