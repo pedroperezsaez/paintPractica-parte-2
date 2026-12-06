@@ -27,20 +27,34 @@ public interface CanvasRepo {
     void guardarNombre(int id, String nombre);
 
     void guardarFechaModificacion(int id, String fechaModificacion);
+
     void guardarVersion(int idCanvas, String figurasJson, String fechaGuardado);
+
     List<CanvasVersion> buscarVersiones(int idCanvas);
+
     List<Canvas> buscarCanvasDelUsuario(int idUser);
+
     List<Canvas> buscarCanvasPapelera(int idUser);
+
     void moverPapelera(int id);
+
     void restaurarCanvas(int id);
+
     List<Integer> buscarCanvasCompartidos(int idUser);
+
     void hacerPublico(int id, boolean publico);
+
     void compartir(int idCanvas, int idUser, boolean puedeEditar);
+
     void descompartir(int idCanvas, int idUser);
+
     List<CanvasPermiso> buscarCompartidos(int idCanvas);
-    boolean existePermiso(int idCanvas, int idUser);
+
+    List<Integer> existePermiso(int idCanvas, int idUser);
+
     void actualizarPermiso(int idCanvas, int idUser, boolean puedeEditar);
-    boolean puedeEditar(int idCanvas, int idUser);
+
+    List<Integer> buscarPermisosEdicion(int idCanvas, int idUser);
 
 
 }

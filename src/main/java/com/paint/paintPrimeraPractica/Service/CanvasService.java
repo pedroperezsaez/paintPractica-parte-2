@@ -30,24 +30,30 @@ public interface CanvasService {
     void guardarFechaModificacion(int id);
 
     String nombreNuevoCanvas();
+
     String buscarFigurasVersion(int idCanvas, int idVersion);
 
     List<CanvasVersion> buscarVersiones(int idCanvas);
+
     void guardarVersionAnterior(int id, String figurasNuevas);
 
     List<Canvas> buscarCanvasPapelera(int idUser);
+
     void moverPapelera(int id);
+
     void restaurarCanvas(int id);
+
     List<Canvas> buscarCanvasVisibles(int idUser);
 
     boolean puedeVer(int id, int idUser);
 
     void hacerPublico(int id, boolean publico);
 
-    void compartir(int idCanvas, String username,boolean puedeEditar);
+    void compartir(int idCanvas, String username, boolean puedeEditar);
 
     void descompartir(int idCanvas, int idUser);
 
     List<CanvasPermiso> buscarCompartidos(int idCanvas);
+
     boolean puedeEditar(int id, int idUser);
 }

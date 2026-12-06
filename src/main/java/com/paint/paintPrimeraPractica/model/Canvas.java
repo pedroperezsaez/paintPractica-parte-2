@@ -11,7 +11,6 @@ public class Canvas {
     private boolean publico;
 
 
-
     public Canvas(int id, String nombre, int idUser, String figurasJson, String fechaCreacion, String fechaModificacion,
                   boolean publico) {
         this.id = id;
@@ -21,7 +20,7 @@ public class Canvas {
         this.fechaCreacion = fechaCreacion;
         this.fechaModificacion = fechaModificacion;
         this.numObjetos = 0;
-        this.publico=publico;
+        this.publico = publico;
 
 
     }

@@ -152,14 +152,14 @@ select {
     flex-direction: column;
     align-items: center;
   }
-  #navegacion,
-  #figuras,
-  #contenedor-canvas,
-  #derecha,
-  #historial {
+  body.pagina-paint #navegacion,
+  body.pagina-paint #figuras,
+  body.pagina-paint #contenedor-canvas,
+  body.pagina-paint #derecha,
+  body.pagina-paint #historial {
     width: min(100%, 800px);
   }
-  #navegacion {
+  body.pagina-paint #navegacion {
     flex-wrap: wrap;
     justify-content: center;
   }
@@ -168,7 +168,7 @@ select {
   border: 2px solid #6c5ce7;
   border-radius: 12px;
   padding: 8px 12px;
-  margin-bottom: 8px;
+  margin-bottom: 0;
   color: var(--texto);
   text-decoration: none;
   gap: 4px;
@@ -181,4 +181,14 @@ select {
 .fecha-canvas {
   color: #c8c8c8;
   font-size: 0.8rem;
+}
+body.pagina-listado {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
 }

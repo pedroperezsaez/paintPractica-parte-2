@@ -110,21 +110,22 @@ public class CanvasServiceImpl implements CanvasService {
 
     @Override
     public List<CanvasVersion> buscarVersiones(int idCanvas) {
-       return  canvasRepo.buscarVersiones(idCanvas);
+        return canvasRepo.buscarVersiones(idCanvas);
     }
 
     @Override
     public void guardarVersionAnterior(int id, String figurasNuevas) {
-        String figurasAnteriores=canvasRepo.buscarFigurasJson(id);
-        if(figurasAnteriores==null){
+        String figurasAnteriores = canvasRepo.buscarFigurasJson(id);
+        if (figurasAnteriores == null) {
             return;
         }
-        if (figurasAnteriores.equals(figurasNuevas)==false){
-            String fecha= LocalDateTime.now().toString();
-            fecha=fecha.substring(0,16).replace("T", " ");
-            canvasRepo.guardarVersion(id,figurasAnteriores,fecha);
+        if (figurasAnteriores.equals(figurasNuevas) == false) {
+            String fecha = LocalDateTime.now().toString();
+            fecha = fecha.substring(0, 16).replace("T", " ");
+            canvasRepo.guardarVersion(id, figurasAnteriores, fecha);
         }
     }
+
     @Override
     public List<Canvas> buscarCanvasPapelera(int idUser) {
         return canvasRepo.buscarCanvasPapelera(idUser);
@@ -178,6 +179,7 @@ public class CanvasServiceImpl implements CanvasService {
     public void hacerPublico(int id, boolean publico) {
         canvasRepo.hacerPublico(id, publico);
     }
+
     @Override
     public void compartir(int idCanvas, String username, boolean puedeEditar) {
         User user = userRepo.buscarUser(username.trim());
@@ -188,12 +190,17 @@ public class CanvasServiceImpl implements CanvasService {
         if (canvasRepo.buscarIdUser(idCanvas) == user.getId()) {
             return;
         }
-        if (canvasRepo.existePermiso(idCanvas, user.getId())) {
+        if (existePermiso(idCanvas, user.getId())) {
             canvasRepo.actualizarPermiso(idCanvas, user.getId(), puedeEditar);
             return;
         }
 
         canvasRepo.compartir(idCanvas, user.getId(), puedeEditar);
+    }
+
+    public boolean existePermiso(int idCanvas, int idUser) {
+        List<Integer> permisos = canvasRepo.existePermiso(idCanvas, idUser);
+        return !permisos.isEmpty();
     }
 
     @Override
@@ -206,7 +213,9 @@ public class CanvasServiceImpl implements CanvasService {
         if (canvas.isPublico()) {
             return true;
         }
-        return canvasRepo.puedeEditar(id, idUser);
+
+        List<Integer> permisos = canvasRepo.buscarPermisosEdicion(id, idUser);
+        return !permisos.isEmpty();
     }
 
     @Override

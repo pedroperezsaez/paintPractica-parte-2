@@ -24,11 +24,11 @@ public class UserRepoImpl implements UserRepo {
         String sql = "SELECT * FROM users WHERE username = ?";
 
         return jdbcTemplate.query(sql, (rs, rn) ->
-                        new User(
-                                rs.getString("username"),
-                                rs.getString("password"),
-                                rs.getInt("id")
-                        ), username).stream().findFirst().orElse(null);
+                new User(
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getInt("id")
+                ), username).stream().findFirst().orElse(null);
 
     }
 

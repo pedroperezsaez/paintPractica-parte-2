@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.sql.JDBCType;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,16 +36,16 @@ public class CanvasRepoImpl implements CanvasRepo {
 
     @Override
     public List<Canvas> buscarTodosCanvas() {
-       String sql= "SELECT * FROM canvas";
-       return  jdbcTemplate.query(sql,(rs,rn)->{
-           Canvas canvas=new Canvas(rs.getInt("id"),
-                   rs.getString("nombre"),rs.getInt("id_user"),
-                   rs.getString("figuras_json"),
-                   rs.getString("fecha_creacion"),
-                   rs.getString("fecha_modificacion"),
-                   rs.getBoolean("publico"));
-           return canvas;
-       });
+        String sql = "SELECT * FROM canvas";
+        return jdbcTemplate.query(sql, (rs, rn) -> {
+            Canvas canvas = new Canvas(rs.getInt("id"),
+                    rs.getString("nombre"), rs.getInt("id_user"),
+                    rs.getString("figuras_json"),
+                    rs.getString("fecha_creacion"),
+                    rs.getString("fecha_modificacion"),
+                    rs.getBoolean("publico"));
+            return canvas;
+        });
     }
 
     @Override
@@ -60,6 +59,7 @@ public class CanvasRepoImpl implements CanvasRepo {
         String sqlId = "SELECT id FROM canvas WHERE id_user = ? ORDER BY id DESC LIMIT 1";
         return jdbcTemplate.queryForObject(sqlId, (rs, rn) -> rs.getInt("id"), idUser);
     }
+
     @Override
     public void eliminarCanvas(int id) {
         jdbcTemplate.update("DELETE FROM canvas_permiso WHERE id_canvas = ?", id);
@@ -69,8 +69,8 @@ public class CanvasRepoImpl implements CanvasRepo {
 
     @Override
     public void guardarFiguras(int id, String json) {
-       String sql= "UPDATE canvas SET figuras_json = ? WHERE id = ?";
-       jdbcTemplate.update(sql,json,id);
+        String sql = "UPDATE canvas SET figuras_json = ? WHERE id = ?";
+        jdbcTemplate.update(sql, json, id);
     }
 
     @Override
@@ -83,60 +83,62 @@ public class CanvasRepoImpl implements CanvasRepo {
 
     @Override
     public String buscarNombre(int id) {
-       String sql= "SELECT nombre FROM canvas WHERE id=?";
-      return jdbcTemplate.queryForObject(sql,(rs,rn)->
-              rs.getString("nombre"),id);
+        String sql = "SELECT nombre FROM canvas WHERE id=?";
+        return jdbcTemplate.queryForObject(sql, (rs, rn) ->
+                rs.getString("nombre"), id);
 
 
     }
 
     @Override
     public int buscarIdUser(int id) {
-       String sql="SELECT id_user FROM canvas WHERE id=?";
-       return jdbcTemplate.queryForObject(sql,(rs,rn)->
-               rs.getInt("id_user"),id);
+        String sql = "SELECT id_user FROM canvas WHERE id=?";
+        return jdbcTemplate.queryForObject(sql, (rs, rn) ->
+                rs.getInt("id_user"), id);
     }
 
     @Override
     public void guardarNombre(int id, String nombre) {
 
-        String sql="UPDATE canvas SET nombre= ? WHERE id= ?";
-        jdbcTemplate.update(sql,nombre,id);
+        String sql = "UPDATE canvas SET nombre= ? WHERE id= ?";
+        jdbcTemplate.update(sql, nombre, id);
     }
 
     @Override
     public void guardarFechaModificacion(int id, String fechaModificacion) {
 
-        String sql="UPDATE canvas SET fecha_modificacion = ? WHERE id = ?";
-        jdbcTemplate.update(sql,fechaModificacion,id);
+        String sql = "UPDATE canvas SET fecha_modificacion = ? WHERE id = ?";
+        jdbcTemplate.update(sql, fechaModificacion, id);
     }
+
     @Override
-    public void guardarVersion(int idCanvas, String figurasJson, String fechaGuardado){
-        String sql= "INSERT INTO canvas_version (id_canvas, figuras_json, fecha_guardado) VALUES(?,?,?)";
-        jdbcTemplate.update(sql,idCanvas,figurasJson,fechaGuardado);
+    public void guardarVersion(int idCanvas, String figurasJson, String fechaGuardado) {
+        String sql = "INSERT INTO canvas_version (id_canvas, figuras_json, fecha_guardado) VALUES(?,?,?)";
+        jdbcTemplate.update(sql, idCanvas, figurasJson, fechaGuardado);
 
     }
 
     @Override
     public List<CanvasVersion> buscarVersiones(int idCanvas) {
-        String sql= "SELECT * FROM canvas_version WHERE id_canvas=? ORDER BY id DESC";
+        String sql = "SELECT * FROM canvas_version WHERE id_canvas=? ORDER BY id DESC";
 
-        return jdbcTemplate.query(sql,(rs,rn)->
+        return jdbcTemplate.query(sql, (rs, rn) ->
 
                 new CanvasVersion(
                         rs.getInt("id"),
                         rs.getInt("id_canvas"),
                         rs.getString("figuras_json"),
                         rs.getString("fecha_guardado")
-                ),idCanvas);
+                ), idCanvas);
     }
+
     @Override
     public List<Canvas> buscarCanvasDelUsuario(int idUser) {
         String sql = "SELECT * FROM canvas WHERE id_user = ? AND eliminado = 0";
         return jdbcTemplate.query(sql, (rs, rn) ->
                 new Canvas(rs.getInt("id"), rs.getString("nombre"), rs.getInt("id_user"),
                         rs.getString("figuras_json"), rs.getString("fecha_creacion"),
-                        rs.getString("fecha_modificacion"), rs.getBoolean("publico")),idUser);
+                        rs.getString("fecha_modificacion"), rs.getBoolean("publico")), idUser);
     }
 
     @Override
@@ -145,7 +147,7 @@ public class CanvasRepoImpl implements CanvasRepo {
         return jdbcTemplate.query(sql, (rs, rn) ->
                 new Canvas(rs.getInt("id"), rs.getString("nombre"), rs.getInt("id_user"),
                         rs.getString("figuras_json"), rs.getString("fecha_creacion"),
-                        rs.getString("fecha_modificacion"), rs.getBoolean("publico")),idUser);
+                        rs.getString("fecha_modificacion"), rs.getBoolean("publico")), idUser);
     }
 
     @Override
@@ -160,14 +162,14 @@ public class CanvasRepoImpl implements CanvasRepo {
 
     @Override
     public List<Integer> buscarCanvasCompartidos(int idUser) {
-       String sql= "SELECT id_canvas FROM canvas_permiso WHERE id_user =?";
-       return jdbcTemplate.query(sql,(rs,rn)->rs.getInt("id_canvas"),idUser);
+        String sql = "SELECT id_canvas FROM canvas_permiso WHERE id_user =?";
+        return jdbcTemplate.query(sql, (rs, rn) -> rs.getInt("id_canvas"), idUser);
     }
 
     @Override
     public void hacerPublico(int id, boolean publico) {
-        String sql="UPDATE canvas SET publico = ? WHERE id = ?";
-    jdbcTemplate.update(sql,publico,id);
+        String sql = "UPDATE canvas SET publico = ? WHERE id = ?";
+        jdbcTemplate.update(sql, publico, id);
     }
 
 
@@ -176,7 +178,6 @@ public class CanvasRepoImpl implements CanvasRepo {
         String sql = "INSERT INTO canvas_permiso (id_canvas, id_user, puede_editar) VALUES (?,?,?)";
         jdbcTemplate.update(sql, idCanvas, idUser, puedeEditar);
     }
-
 
 
     @Override
@@ -199,10 +200,11 @@ public class CanvasRepoImpl implements CanvasRepo {
             return permiso;
         }, idCanvas);
     }
+
     @Override
-    public boolean existePermiso(int idCanvas, int idUser) {
+    public List<Integer> existePermiso(int idCanvas, int idUser) {
         String sql = "SELECT id FROM canvas_permiso WHERE id_canvas = ? AND id_user = ?";
-        return !jdbcTemplate.query(sql, (rs, rn) -> rs.getInt("id"), idCanvas, idUser).isEmpty();
+        return jdbcTemplate.query(sql, (rs, rn) -> rs.getInt("id"), idCanvas, idUser);
     }
 
     @Override
@@ -212,10 +214,9 @@ public class CanvasRepoImpl implements CanvasRepo {
     }
 
     @Override
-    public boolean puedeEditar(int idCanvas, int idUser) {
+    public List<Integer> buscarPermisosEdicion(int idCanvas, int idUser) {
         String sql = "SELECT id FROM canvas_permiso WHERE id_canvas = ? AND id_user = ? AND puede_editar = 1";
-        return  !jdbcTemplate.query(sql,(rs,rn)->rs.getInt("id"),
-                idCanvas,idUser).isEmpty();
+        return jdbcTemplate.query(sql, (rs, rn) -> rs.getInt("id"), idCanvas, idUser);
     }
 
 

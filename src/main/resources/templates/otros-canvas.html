@@ -1,88 +1,74 @@
 <!doctype html>
-<html
-  lang="es"
-  xmlns:th="http://www.w3.org/1999/xhtml">
-  <head>
+<html lang="es" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Otros canvas</title>
 
+    <link rel="stylesheet" th:href="@{/style.css}" />
     <link
-      rel="stylesheet"
-      th:href="@{/style.css}" />
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+            rel="stylesheet" />
     <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
-      rel="stylesheet" />
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css"
-      rel="stylesheet" />
-  </head>
+            href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css"
+            rel="stylesheet" />
+</head>
 
-  <body class="pagina-paint">
-    <nav
-      class="d-flex justify-content-end align-items-center gap-2"
-      id="navegacion">
-      <a class="boton-nav" th:href="@{/paint/papelera}">
-  <i class="bi bi-trash"></i> Papelera
-</a>
-      <a
-        class="boton-nav"
-        id="boton-canvas"
-        th:href="@{/paint}">
+<body class="pagina-listado">
+<nav
+        class="d-flex justify-content-end align-items-center flex-wrap gap-2 flex-shrink-0"
+        id="navegacion">
+    <a class="boton-nav" th:href="@{/paint/papelera}">
+        <i class="bi bi-trash"></i> Papelera
+    </a>
+    <a class="boton-nav" id="boton-canvas" th:href="@{/paint}">
         <i class="bi bi-palette-fill"></i> Canvas
-      </a>
-      <a
-        class="boton-nav"
-        th:href="@{/paint/mis-canvas}">
+    </a>
+    <a class="boton-nav" th:href="@{/paint/mis-canvas}">
         <i class="bi bi-collection"></i> Mis canvas
-      </a>
-
-      <a
-        class="boton-nav activa"
-        th:href="@{/paint/otros-canvas}">
+    </a>
+    <a class="boton-nav activa" th:href="@{/paint/otros-canvas}">
         <i class="bi bi-globe"></i> Otros canvas
-      </a>
-
-      <form
-        method="post"
-        th:action="@{/logout}">
-        <button
-          class="boton-nav activa"
-          type="submit">
-          <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+    <form method="post" th:action="@{/logout}">
+        <button class="boton-nav activa" type="submit">
+            <i class="bi bi-box-arrow-right"></i> Logout
         </button>
-      </form>
-    </nav>
+    </form>
+</nav>
+
+<div
+        class="panel flex-grow-1 min-h-0 d-flex flex-column gap-4 overflow-hidden w-100 mx-auto"
+        id="lista-canvas"
+        style="max-width: 1400px;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h4 class="m-0">Otros canvas</h4>
+    </div>
 
     <div
-      class="panel"
-      id="lista-canvas">
-      <h4 class="titulo-lista">Otros canvas</h4>
-
-      <a
-        class="menu-item lista-canvas d-flex flex-column"
-        th:each="canva : ${todosLosCanvas}"
-        th:href="@{'/paint/' + ${canva.id}}">
-        <span
-          class="nombre-canvas"
-          th:text="${canva.nombre}"
+            class="grid flex-grow-1 min-h-0 overflow-auto align-content-start"
+            style="grid-template-rows: none; gap: 12px;">
+        <a
+                class="g-col-12 sm:g-col-6 md:g-col-4 lg:g-col-3 menu-item lista-canvas d-flex flex-column overflow-hidden"
+                th:each="canva : ${todosLosCanvas}"
+                th:href="@{'/paint/' + ${canva.id}}">
+          <span
+                  class="nombre-canvas text-truncate"
+                  th:text="${canva.nombre}"
           >Nombre canvas</span
-        >
-
-        <span
-          class="fecha-canvas"
-          th:text="'Creado: ' + ${canva.fechaCreacion}"
-          >Creado</span
-        >
-
-        <span
-          class="fecha-canvas"
-          th:text="'Modificado: ' + ${canva.fechaModificacion}"
-          >Modificado</span
-        >
-      </a>
+          >
+            <span
+                    class="fecha-canvas text-truncate"
+                    th:text="'Creado: ' + ${canva.fechaCreacion}"
+            >Creado</span
+            >
+            <span
+                    class="fecha-canvas text-truncate"
+                    th:text="'Modificado: ' + ${canva.fechaModificacion}"
+            >Modificado</span
+            >
+        </a>
     </div>
-  </body>
+</div>
+</body>
 </html>
