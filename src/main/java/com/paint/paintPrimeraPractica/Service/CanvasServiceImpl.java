@@ -210,9 +210,7 @@ public class CanvasServiceImpl implements CanvasService {
         if (canvas.getIdUser() == idUser) {
             return true;
         }
-        if (canvas.isPublico()) {
-            return true;
-        }
+
 
         List<Integer> permisos = canvasRepo.buscarPermisosEdicion(id, idUser);
         return !permisos.isEmpty();

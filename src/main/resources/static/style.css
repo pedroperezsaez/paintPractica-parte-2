@@ -192,3 +192,16 @@ body.pagina-listado {
   min-height: 0;
   overflow: hidden;
 }
+body.pagina-listado #navegacion {
+  width: 100%;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body.pagina-acceso #navegacion {
+  width: 100%;
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}

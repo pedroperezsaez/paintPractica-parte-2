@@ -1,4 +1,4 @@
-import { canvas, ctx, figuras, formulario, estado } from './variables.js';
+import { canvas, ctx, figuras, formulario, estado, esEditor } from './variables.js';
 import { guardar } from './local.js';
 import { guardarHistorial } from './historial.js';
 import {
@@ -88,6 +88,9 @@ for (const boton of botones) {
 }
 
 canvas.addEventListener('mousedown', function (event) {
+  if(!esEditor){
+    return;
+  }
   const posicionClick = clickFigura(event);
 
   if (estado.creando == true) {
@@ -138,6 +141,9 @@ canvas.addEventListener('mousedown', function (event) {
 });
 
 canvas.addEventListener('mousemove', function (event) {
+  if (!esEditor) {
+    return;
+  }
   const posicionClick = clickFigura(event);
 
   if (estado.figuraEnCreacion != null) {
@@ -206,6 +212,9 @@ window.addEventListener('mouseup', function () {
 });
 
 canvas.addEventListener('wheel', function (event) {
+  if (!esEditor) {
+    return;
+  }
   if (estado.figuraSeleccionada == null) {
     return;
   }

@@ -16,19 +16,28 @@
 
 <body class="pagina-listado">
 <nav
-        class="d-flex justify-content-end align-items-center flex-wrap gap-2 flex-shrink-0"
+        class="d-flex justify-content-end align-items-center gap-2"
         id="navegacion">
-    <a class="boton-nav" th:href="@{/paint}">
-        <i class="bi bi-palette-fill"></i> Canvas
-    </a>
-    <a class="boton-nav" th:href="@{/paint/mis-canvas}">
-        <i class="bi bi-collection"></i> Mis canvas
-    </a>
-    <a class="boton-nav" th:href="@{/paint/otros-canvas}">
-        <i class="bi bi-globe"></i> Otros canvas
-    </a>
     <a class="boton-nav activa" th:href="@{/paint/papelera}">
         <i class="bi bi-trash"></i> Papelera
+    </a>
+    <a
+            class="boton-nav"
+            id="boton-canvas"
+            th:href="@{/paint}">
+        <i class="bi bi-palette-fill"></i> Canvas
+    </a>
+    <a
+            class="boton-nav"
+            id="boton-mis-canvas"
+            th:href="@{/paint/mis-canvas}">
+        <i class="bi bi-collection"></i> Mis canvas
+    </a>
+    <a
+            class="boton-nav"
+            id="boton-otros-canvas"
+            th:href="@{/paint/otros-canvas}">
+        <i class="bi bi-globe"></i> Otros canvas
     </a>
     <form method="post" th:action="@{/logout}">
         <button class="boton-nav activa" type="submit">

@@ -207,4 +207,14 @@ public class CanvasController {
         return "redirect:/paint/papelera";
     }
 
+    @PostMapping("/paint/{id}/descompartir/{idUser}")
+    public String descompartir(@PathVariable int id, @PathVariable int idUser, HttpSession session){
+        int idActual= (int) session.getAttribute("idUser");
+        if (canvasService.buscarIdUser(id) != idActual){
+            return "redirect:/paint"+ id;
+        }
+        canvasService.descompartir(id,idUser);
+        return  "redirect:/paint/"+id;
+    }
+
 }

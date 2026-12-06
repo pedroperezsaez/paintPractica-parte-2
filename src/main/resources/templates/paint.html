@@ -66,7 +66,7 @@
 </div>
 <div
         id="canvas-datos"
-        th:attr="data-id=${canvasSeleccionado.id}, data-nombre=${canvasSeleccionado.nombre}, data-version=${versionSeleccionada}"
+        th:attr="data-id=${canvasSeleccionado.id}, data-nombre=${canvasSeleccionado.nombre},data-version=${versionSeleccionada}, data-editor=${esEditor}"
         th:if="${canvasSeleccionado != null}"></div>
 
 <div
@@ -202,11 +202,16 @@
 
                 <ul class="mt-2">
                     <li th:each="p : ${compartidos}" class="d-flex align-items-center gap-2">
-                        <input type="checkbox" name="quitar" th:value="${p.idUser}" />
                         <span th:text="${p.username}">usuario</span>
                         <span th:if="${p.puedeEditar == true}">(escritura)</span>
                         <span th:if="${p.puedeEditar == false}">(lectura)</span>
-                        <span>quitar</span>
+
+                        <button
+                                class="boton-nav"
+                                type="submit"
+                                th:attr="formaction=@{'/paint/' + ${canvasSeleccionado.id} + '/descompartir/' + ${p.idUser}}">
+                            Quitar
+                        </button>
                     </li>
                 </ul>
             </div>
