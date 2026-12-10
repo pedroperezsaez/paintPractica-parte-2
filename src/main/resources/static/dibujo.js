@@ -7,7 +7,8 @@ import {
   actualizarLista,
   ponerNombre,
   cambiarTamano,
-  clickFigura,
+  clickFigura, estaSeleccionada, seleccionarSola, marcarDesmarcar, limpiarSeleccion,
+                 moverFigura,
 } from './figuras.js';
 
 function buscarFigura(posicion) {
@@ -64,11 +65,12 @@ function mostrarOpciones() {
     guardar();
   });
 
-  const selectorColor = document.getElementById('color');
-  selectorColor.addEventListener('change', function () {
-    estado.color = selectorColor.value;
+   const selectorColor = document.getElementById('color');
+   selectorColor.addEventListener('change', function () {
+     cambiarColor(selectorColor.value);
+   });
     guardar();
-  });
+
 }
 const botones = [
   document.getElementById('boton-cuadrado'),
@@ -92,7 +94,17 @@ canvas.addEventListener('mousedown', function (event) {
     return;
   }
   const posicionClick = clickFigura(event);
+  if (estado.cuentagotas == true) {
+    const figura = buscarFigura(posicionClick);
 
+    if (figura != null) {
+      cambiarColor(figura.color);
+      estado.cuentagotas = false;
+      botonCuentagotas.classList.remove('activa');
+    }
+
+    return;
+  }
   if (estado.creando == true) {
     const x = posicionClick.x;
     const y = posicionClick.y;
@@ -114,7 +126,7 @@ canvas.addEventListener('mousedown', function (event) {
       estado.figuraEnCreacion = figura;
     } else {
       cambiarTamano(figura, tamano);
-      estado.figuraSeleccionada = figura;
+      seleccionarSola(figura);
       estado.creando = false;
       formulario.innerHTML = '';
     }
@@ -127,17 +139,34 @@ canvas.addEventListener('mousedown', function (event) {
     guardar();
     return;
   }
-
   const figura = buscarFigura(posicionClick);
 
-  if (figura !== null) {
+  if (figura != null) {
+    if (event.shiftKey) {
+      marcarDesmarcar(figura);
+      actualizarLista();
+      dibujar();
+      return;
+    }
+
+    if (estaSeleccionada(figura) == false) {
+      seleccionarSola(figura);
+    } else {
+      estado.figuraSeleccionada = figura;
+    }
+
     estado.figuraMoviendose = figura;
     estado.ultimoPunto = posicionClick;
     estado.yaRegistrado = false;
-    estado.figuraSeleccionada = figura;
     actualizarLista();
     dibujar();
+    return;
   }
+
+
+  limpiarSeleccion();
+  actualizarLista();
+  dibujar();
 });
 
 canvas.addEventListener('mousemove', function (event) {
@@ -168,28 +197,22 @@ canvas.addEventListener('mousemove', function (event) {
   }
 
   if (estado.yaRegistrado === false) {
-   guardarHistorial('Mover ' + figura.nombre);
+    let texto = 'Mover ' + figura.nombre;
+    if (estado.figurasSeleccionadas.length > 1) {
+      texto = 'Mover ' + estado.figurasSeleccionadas.length + ' figuras';
+    }
+    guardarHistorial(texto);
     estado.yaRegistrado = true;
   }
 
-  figura.x = figura.x + movimientoX;
-  figura.y = figura.y + movimientoY;
-
-  if (figura.tipo == 'Triangulo') {
-    const tamano = figura.y2 - figura.y1;
-    cambiarTamano(figura, tamano);
-  }
-
-  if (figura.tipo == 'Trazado') {
-    for (const punto of figura.posicionPuntos) {
-      punto.x = punto.x + movimientoX;
-      punto.y = punto.y + movimientoY;
-    }
+  for (const seleccionada of estado.figurasSeleccionadas) {
+    moverFigura(seleccionada, movimientoX, movimientoY);
   }
 
   estado.ultimoPunto = posicionClick;
   dibujar();
 });
+
 
 window.addEventListener('mouseup', function () {
   if (estado.figuraEnCreacion != null) {
@@ -249,12 +272,68 @@ canvas.addEventListener('wheel', function (event) {
 });
 
 canvas.addEventListener('click', function (event) {
-  if (estado.creando === true) {
+  if (esEditor) {
     return;
   }
 
   const posicionClick = clickFigura(event);
-  estado.figuraSeleccionada = buscarFigura(posicionClick);
+  seleccionarSola(buscarFigura(posicionClick));
   actualizarLista();
   dibujar();
 });
+function pintarPaleta() {
+  const paleta = document.getElementById('paleta-recientes');
+
+  if (paleta == null) {
+    return;
+  }
+
+  paleta.innerHTML = '';
+
+  for (const color of estado.coloresRecientes) {
+    const boton = document.createElement('button');
+
+    boton.type = 'button';
+    boton.className = 'color-reciente';
+    boton.style.backgroundColor = color;
+
+    boton.addEventListener('click', function () {
+      cambiarColor(color);
+    });
+
+    paleta.appendChild(boton);
+  }
+}
+
+function cambiarColor(color) {
+  estado.color = color;
+
+  const posicion = estado.coloresRecientes.indexOf(color);
+  if (posicion != -1) {
+    estado.coloresRecientes.splice(posicion, 1);
+  }
+
+  estado.coloresRecientes.unshift(color);
+  if (estado.coloresRecientes.length > 10) {
+    estado.coloresRecientes.pop();
+  }
+
+  const selectorColor = document.getElementById('color');
+  if (selectorColor != null) {
+    selectorColor.value = color;
+  }
+
+  pintarPaleta();
+  guardar();
+}
+
+const botonCuentagotas = document.getElementById('boton-cuentagotas');
+
+if (botonCuentagotas != null) {
+  botonCuentagotas.addEventListener('click', function () {
+    estado.cuentagotas = !estado.cuentagotas;
+    estado.creando = false;
+    formulario.innerHTML = '';
+    botonCuentagotas.classList.toggle('activa', estado.cuentagotas);
+  });
+}

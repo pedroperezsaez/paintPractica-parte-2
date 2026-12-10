@@ -1,4 +1,5 @@
-import { canvas, ctx, figuras, estado } from './variables.js';
+import { canvas, ctx, figuras, estado, esEditor } from './variables.js';
+import { guardar } from './local.js';
 export function clickFigura(event) {
   const escalaX = canvas.width / canvas.clientWidth;
   const escalaY = canvas.height / canvas.clientHeight;
@@ -13,6 +14,55 @@ export function clickFigura(event) {
 
 export function ponerNombre(figura) {
   figura.nombre = figura.tipo + ' ' + (figuras.length + 1);
+}
+export function estaSeleccionada(figura){
+return estado.figurasSeleccionadas.includes(figura)}
+
+export function seleccionarSola(figura){
+estado.figurasSeleccionadas.length = 0;
+if (figura != null){
+estado.figurasSeleccionadas.push(figura)
+}
+estado.figuraSeleccionada = figura;
+
+}
+
+export function marcarDesmarcar(figura) {
+  const posicion = estado.figurasSeleccionadas.indexOf(figura);
+
+  if (posicion == -1) {
+    estado.figurasSeleccionadas.push(figura);
+    estado.figuraSeleccionada = figura;
+  } else {
+    estado.figurasSeleccionadas.splice(posicion, 1);
+
+    if (estado.figurasSeleccionadas.length == 0) {
+      estado.figuraSeleccionada = null;
+    } else {
+      estado.figuraSeleccionada =
+        estado.figurasSeleccionadas[estado.figurasSeleccionadas.length - 1];
+    }
+  }
+}
+
+export function limpiarSeleccion(){
+estado.figurasSeleccionadas.length = 0
+estado.figuraSeleccionada = null}
+export function moverFigura(figura, movimientoX, movimientoY) {
+  figura.x = figura.x + movimientoX;
+  figura.y = figura.y + movimientoY;
+
+  if (figura.tipo == 'Triangulo') {
+    const tamano = figura.y2 - figura.y1;
+    cambiarTamano(figura, tamano);
+  }
+
+  if (figura.tipo == 'Trazado') {
+    for (const punto of figura.posicionPuntos) {
+      punto.x = punto.x + movimientoX;
+      punto.y = punto.y + movimientoY;
+    }
+  }
 }
 
 export function cambiarTamano(figura, tamano) {
@@ -92,7 +142,7 @@ export function dibujar() {
   dibujarLista(figuras, ctx);
 }
 
-
+let figuraArrastradaPanel = null;
 export function actualizarLista() {
   const lista = document.getElementById('lista-figuras');
   lista.innerHTML = '';
@@ -100,17 +150,57 @@ export function actualizarLista() {
   for (let i = 0; i < figuras.length; i++) {
     const elemento = document.createElement('li');
 
-    elemento.textContent = i + 1 + '. ' + figuras[i].nombre;
+   const miniatura = crearMiniatura(figuras[i]);
+   elemento.appendChild(miniatura);
 
-    if (figuras[i] == estado.figuraSeleccionada) {
+   const texto = document.createElement('span');
+   texto.textContent = i + 1 + '. ' + figuras[i].nombre;
+   elemento.appendChild(texto);
+
+    if (estaSeleccionada(figuras[i])) {
       elemento.style.fontWeight = 'bold';
     }
 
     elemento.addEventListener('click', function () {
-      estado.figuraSeleccionada = figuras[i];
+      seleccionarSola(figuras[i]);
       actualizarLista();
       dibujar();
     });
+
+    if (esEditor) {
+      elemento.draggable = true;
+
+      elemento.addEventListener('dragstart', function (event) {
+       figuraArrastradaPanel = i;
+        event.dataTransfer.setData('text/plain', i);
+      });
+
+      elemento.addEventListener('dragover', function (event) {
+        event.preventDefault();
+      });
+
+      elemento.addEventListener('drop', function (event) {
+        event.preventDefault();
+
+        if (figuraArrastradaPanel == null) {
+          return;
+        }
+
+        const figura = figuras[figuraArrastradaPanel];
+        figuras.splice(figuraArrastradaPanel, 1);
+        figuras.splice(i, 0, figura);
+
+        figuraArrastradaPanel = null;
+
+        actualizarLista();
+        guardar();
+        dibujar();
+      });
+
+      elemento.addEventListener('dragend', function () {
+        figuraArrastradaPanel = null;
+      });
+    }
 
     lista.appendChild(elemento);
   }
@@ -134,11 +224,52 @@ export function dibujarLista(lista, ctx) {
       ctx.stroke(contorno);
     }
 
-    if (figura === estado.figuraSeleccionada) {
+    if (estaSeleccionada(figura)) {
       ctx.strokeStyle = 'blue';
       ctx.lineWidth = 3;
       ctx.stroke(contorno);
       ctx.lineWidth = 1;
     }
   }
+}
+export function seleccionarVarias(lista) {
+  estado.figurasSeleccionadas.length = 0;
+
+  for (const figura of lista) {
+    estado.figurasSeleccionadas.push(figura);
+  }
+
+  if (lista.length > 0) {
+    estado.figuraSeleccionada = lista[lista.length - 1];
+  } else {
+    estado.figuraSeleccionada = null;
+  }
+}
+function crearMiniatura(figura) {
+  const miniatura = document.createElement('canvas');
+  miniatura.width = 40;
+  miniatura.height = 40;
+  miniatura.className = 'miniatura-figura';
+
+  const contexto = miniatura.getContext('2d');
+  const tamano =
+    figura.grandaria || figura.radios * 2 || figura.y2 - figura.y1 || 100;
+  const escala = 32 / tamano;
+
+  contexto.translate(20, 20);
+  contexto.scale(escala, escala);
+  contexto.translate(-figura.x, -figura.y);
+
+  const contorno = crearContorno(figura);
+  contexto.strokeStyle = figura.color;
+  contexto.fillStyle = figura.color;
+  contexto.lineWidth = 2 / escala;
+
+  if (figura.tieneRelleno) {
+    contexto.fill(contorno);
+  } else {
+    contexto.stroke(contorno);
+  }
+
+  return miniatura;
 }

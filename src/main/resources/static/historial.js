@@ -1,5 +1,5 @@
 import { canvas, figuras, estado, historial } from './variables.js';
-import { dibujar, dibujarLista, actualizarLista } from './figuras.js';
+import { dibujar, dibujarLista, actualizarLista, limpiarSeleccion } from './figuras.js';
 import { guardar } from './local.js';
 
 function copiarFigura(figura) {
@@ -21,7 +21,7 @@ function aplicarFiguras(lista) {
     figuras.push(copiarFigura(figura));
   }
 
-  estado.figuraSeleccionada = null;
+   limpiarSeleccion();
   actualizarLista();
   dibujar();
   guardar();

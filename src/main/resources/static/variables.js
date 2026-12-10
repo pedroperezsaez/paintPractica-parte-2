@@ -12,7 +12,11 @@ export const estado = {
   figuraMoviendose: null,
   ultimoPunto: null,
   yaRegistrado: false,
-  color: "red"
+  color: "red",
+  figurasSeleccionadas: [],
+   portapapeles: [],
+   cuentagotas: false,
+     coloresRecientes: []
 };
 export const historial = {
   deshacer: [],

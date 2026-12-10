@@ -1,5 +1,12 @@
-import { figuras, formulario, estado, idCanvas, viendoVersion } from './variables.js';
-import { dibujar, actualizarLista, cambiarTamano } from './figuras.js';
+import { figuras, formulario, estado, idCanvas, viendoVersion, esEditor } from './variables.js';
+import {
+  dibujar,
+  actualizarLista,
+  cambiarTamano,
+  estaSeleccionada,
+  limpiarSeleccion,
+  moverFigura,
+} from './figuras.js';
 import { guardar, cargar } from './local.js';
 import { guardarHistorial } from './historial.js';
 
@@ -45,18 +52,27 @@ const botonBorrarFigura = document.getElementById('boton-borrar-figura');
 
 if (botonBorrarFigura != null) {
   botonBorrarFigura.addEventListener('click', function () {
-    if (estado.figuraSeleccionada == null) {
-      return;
-    }
-   const posicion = figuras.indexOf(estado.figuraSeleccionada);
-   guardarHistorial('Borrar ' + estado.figuraSeleccionada.nombre);
-   figuras.splice(posicion, 1)
+   if (estado.figurasSeleccionadas.length == 0) {
+         return;
+       }
 
+       let texto = 'Borrar ' + estado.figurasSeleccionadas[0].nombre;
+       if (estado.figurasSeleccionadas.length > 1) {
+         texto = 'Borrar ' + estado.figurasSeleccionadas.length + ' figuras';
+       }
+       guardarHistorial(texto);
 
-    estado.figuraSeleccionada = null;
-    actualizarLista();
-    guardar();
-    dibujar();
+       for (let i = figuras.length - 1; i >= 0; i--) {
+         if (estaSeleccionada(figuras[i])) {
+           figuras.splice(i, 1);
+         }
+       }
+
+       limpiarSeleccion();
+       estado.figuraMoviendose = null;
+       actualizarLista();
+       guardar();
+       dibujar();
   });
 }
 
@@ -66,7 +82,8 @@ if (botonBorrarTodo != null) {
   botonBorrarTodo.addEventListener('click', function () {
     guardarHistorial('Borrar todo');
     figuras.length = 0;
-    estado.figuraSeleccionada = null;
+    limpiarSeleccion()
+    estado.figuraMoviendose = null;
     actualizarLista();
     guardar();
     dibujar();
@@ -78,14 +95,55 @@ const formularioEditar = document.getElementById('form-editar');
 
 if (botonEditarFigura != null) {
   botonEditarFigura.addEventListener('click', function () {
-    if (estado.figuraSeleccionada == null) {
+    if (estado.figurasSeleccionadas.length == 0) {
       return;
     }
 
     estado.creando = false;
     formulario.innerHTML = '';
 
-    let tamanoActual = 100;
+    if (estado.figurasSeleccionadas.length > 1) {
+      const seleccionadas = estado.figurasSeleccionadas.slice();
+
+      formularioEditar.innerHTML = `
+        <p>${seleccionadas.length} figuras seleccionadas</p>
+
+        <div class="mb-3">
+          <label for="color-editar" class="form-label">Color</label>
+          <select class="form-select" id="color-editar">
+            <option value="red">Rojo</option>
+            <option value="lime">Verde</option>
+            <option value="yellow">Amarillo</option>
+            <option value="dodgerblue">Azul</option>
+          </select>
+        </div>
+
+        <button type="button" id="boton-aplicar" class="btn btn-primary w-100">
+          Aplicar
+        </button>
+      `;
+
+      document.getElementById('color-editar').value = seleccionadas[0].color;
+
+      const botonAplicar = document.getElementById('boton-aplicar');
+      botonAplicar.addEventListener('click', function () {
+        const color = document.getElementById('color-editar').value;
+
+        guardarHistorial('Color ' + seleccionadas.length + ' figuras');
+
+        for (const figura of seleccionadas) {
+          figura.color = color;
+        }
+
+       guardar();
+       formularioEditar.innerHTML = '';
+       actualizarLista();
+       dibujar();
+      });
+
+      return;
+    }
+ let tamanoActual = 100;
     if (estado.figuraSeleccionada.tipo == 'Cuadrado') {
       tamanoActual = estado.figuraSeleccionada.grandaria;
     } else if (estado.figuraSeleccionada.tipo == 'Circulo') {
@@ -96,85 +154,84 @@ if (botonEditarFigura != null) {
     } else if (estado.figuraSeleccionada.tipo == 'Estrella') {
       tamanoActual = estado.figuraSeleccionada.grandaria;
     }
+     formularioEditar.innerHTML = `
+          <div class="mb-3">
+            <label for="tamano-editar" class="form-label">Tamaño</label>
+            <input type="number" class="form-control"
+                   id="tamano-editar" value="${tamanoActual}">
+          </div>
 
-    formularioEditar.innerHTML = `
-      <div class="mb-3">
-        <label for="tamano-editar" class="form-label">Tamaño</label>
-        <input type="number" class="form-control"
-               id="tamano-editar" value="${tamanoActual}">
-      </div>
+          <div class="mb-3">
+            <label for="x-editar" class="form-label">X</label>
+            <input type="number" class="form-control"
+                   id="x-editar" value="${estado.figuraSeleccionada.x}">
+          </div>
 
-      <div class="mb-3">
-        <label for="x-editar" class="form-label">X</label>
-        <input type="number" class="form-control"
-               id="x-editar" value="${estado.figuraSeleccionada.x}">
-      </div>
+          <div class="mb-3">
+            <label for="y-editar" class="form-label">Y</label>
+            <input type="number" class="form-control"
+                   id="y-editar" value="${estado.figuraSeleccionada.y}">
+          </div>
 
-      <div class="mb-3">
-        <label for="y-editar" class="form-label">Y</label>
-        <input type="number" class="form-control"
-               id="y-editar" value="${estado.figuraSeleccionada.y}">
-      </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="relleno-editar">
+            <label class="form-check-label" for="relleno-editar">Con relleno</label>
+          </div>
 
-      <div class="form-check mb-3">
-        <input class="form-check-input" type="checkbox" id="relleno-editar">
-        <label class="form-check-label" for="relleno-editar">Con relleno</label>
-      </div>
+          <div class="mb-3">
+            <label for="color-editar" class="form-label">Color</label>
+            <select class="form-select" id="color-editar">
+              <option value="red">Rojo</option>
+              <option value="lime">Verde</option>
+              <option value="yellow">Amarillo</option>
+              <option value="dodgerblue">Azul</option>
+            </select>
+          </div>
 
-      <div class="mb-3">
-        <label for="color-editar" class="form-label">Color</label>
-        <select class="form-select" id="color-editar">
-          <option value="red">Rojo</option>
-          <option value="lime">Verde</option>
-          <option value="yellow">Amarillo</option>
-          <option value="dodgerblue">Azul</option>
-        </select>
-      </div>
+          <button type="button" id="boton-aplicar" class="btn btn-primary w-100">
+            Aplicar
+          </button>
+        `;
 
-      <button type="button" id="boton-aplicar" class="btn btn-primary w-100">
-        Aplicar
-      </button>
-    `;
+        document.getElementById('relleno-editar').checked =
+          estado.figuraSeleccionada.tieneRelleno;
+        document.getElementById('color-editar').value =
+          estado.figuraSeleccionada.color;
 
-    document.getElementById('relleno-editar').checked =
-      estado.figuraSeleccionada.tieneRelleno;
-    document.getElementById('color-editar').value =
-      estado.figuraSeleccionada.color;
+        const botonAplicar = document.getElementById('boton-aplicar');
+        botonAplicar.addEventListener('click', function () {
+          const tamano =
+            Number(document.getElementById('tamano-editar').value) || 100;
+          const x = Number(document.getElementById('x-editar').value);
+          const y = Number(document.getElementById('y-editar').value);
+          const conRelleno = document.getElementById('relleno-editar').checked;
+          const color = document.getElementById('color-editar').value;
 
-    const botonAplicar = document.getElementById('boton-aplicar');
-    botonAplicar.addEventListener('click', function () {
-      const tamano =
-        Number(document.getElementById('tamano-editar').value) || 100;
-      const x = Number(document.getElementById('x-editar').value);
-      const y = Number(document.getElementById('y-editar').value);
-      const conRelleno = document.getElementById('relleno-editar').checked;
-      const color = document.getElementById('color-editar').value;
+          guardarHistorial('Editar ' + estado.figuraSeleccionada.nombre);
 
-      const posicionFigura = figuras.indexOf(estado.figuraSeleccionada);
-     guardarHistorial('Editar ' + estado.figuraSeleccionada.nombre);
+          const movimientoX = x - estado.figuraSeleccionada.x;
+          const movimientoY = y - estado.figuraSeleccionada.y;
 
-      const movimientoX = x - estado.figuraSeleccionada.x;
-      const movimientoY = y - estado.figuraSeleccionada.y;
+          estado.figuraSeleccionada.x = x;
+          estado.figuraSeleccionada.y = y;
 
-      estado.figuraSeleccionada.x = x;
-      estado.figuraSeleccionada.y = y;
+          if (estado.figuraSeleccionada.tipo == 'Trazado') {
+            for (const punto of estado.figuraSeleccionada.posicionPuntos) {
+              punto.x = punto.x + movimientoX;
+              punto.y = punto.y + movimientoY;
+            }
+          }
 
-      if (estado.figuraSeleccionada.tipo == 'Trazado') {
-        for (const punto of estado.figuraSeleccionada.posicionPuntos) {
-          punto.x = punto.x + movimientoX;
-          punto.y = punto.y + movimientoY;
-        }
-      }
+          cambiarTamano(estado.figuraSeleccionada, tamano);
+          estado.figuraSeleccionada.tieneRelleno = conRelleno;
+          estado.figuraSeleccionada.color = color;
+          guardar();
+          formularioEditar.innerHTML = '';
+          dibujar();
+        });
+      });
+    }
 
-      cambiarTamano(estado.figuraSeleccionada, tamano);
-      estado.figuraSeleccionada.tieneRelleno = conRelleno;
-      estado.figuraSeleccionada.color = color;
-      guardar();
-      formularioEditar.innerHTML = '';
-      dibujar();
-    });
-  });
-}
 
 const botonGuardar = document.getElementById('form-guardar');
 
@@ -222,3 +279,93 @@ for (const nombre of enlacesCanvas) {
     contador++;
   }
 }
+function copiarSeleccion() {
+  if (estado.figurasSeleccionadas.length == 0) {
+    return false;
+  }
+
+  estado.portapapeles.length = 0;
+
+  for (const figura of estado.figurasSeleccionadas) {
+    estado.portapapeles.push(JSON.parse(JSON.stringify(figura)));
+  }
+
+  return true;
+}
+
+function pegarSeleccion() {
+  if (estado.portapapeles.length == 0) {
+    return false;
+  }
+
+  guardarHistorial('Pegar figuras');
+
+  for (const original of estado.portapapeles) {
+    const copia = JSON.parse(JSON.stringify(original));
+
+    moverFigura(original, 20, 20);
+    moverFigura(copia, 20, 20);
+
+    figuras.push(copia);
+  }
+
+  limpiarSeleccion();
+  actualizarLista();
+  guardar();
+  dibujar();
+
+  return true;
+}
+
+function recortarSeleccion() {
+  if (copiarSeleccion() == false) {
+    return false;
+  }
+
+  guardarHistorial('Recortar figuras');
+
+  for (let i = figuras.length - 1; i >= 0; i--) {
+    if (estaSeleccionada(figuras[i])) {
+      figuras.splice(i, 1);
+    }
+  }
+
+  limpiarSeleccion();
+  estado.figuraMoviendose = null;
+  actualizarLista();
+  guardar();
+  dibujar();
+
+  return true;
+}
+
+window.addEventListener('keydown', function (event) {
+  if (esEditor == false) {
+    return;
+  }
+  if (event.ctrlKey == false) {
+    return;
+  }
+
+  const tecla = event.key.toLowerCase();
+
+  if (tecla == 'c') {
+    if (copiarSeleccion()) {
+      event.preventDefault();
+    }
+  } else if (tecla == 'x') {
+    if (recortarSeleccion()) {
+      event.preventDefault();
+    }
+  } else if (tecla == 'v') {
+    if (pegarSeleccion()) {
+      event.preventDefault();
+    }
+  } else if (tecla == 'd') {
+    if (estado.figurasSeleccionadas.length > 0) {
+      copiarSeleccion();
+      pegarSeleccion();
+      event.preventDefault();
+    }
+  }
+});
