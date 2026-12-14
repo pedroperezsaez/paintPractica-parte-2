@@ -13,6 +13,7 @@ export function guardar() {
     deshacer: historial.deshacer,
     rehacer: historial.rehacer,
     entradas: historial.entradas,
+     coloresRecientes: estado.coloresRecientes,
   };
 
   localStorage.setItem(clave, JSON.stringify(datos));
@@ -34,13 +35,14 @@ export function cargar() {
 
   canvas.width = datos.ancho || 800;
   canvas.height = datos.alto || 800;
-  estado.color = datos.color || 'red';
+    estado.color = datos.color || '#ff0000';
   estado.relleno = datos.relleno || false;
   estado.tipoFigura = datos.tipoFigura || '';
 
   historial.deshacer = datos.deshacer || [];
   historial.rehacer = datos.rehacer || [];
   historial.entradas = datos.entradas || [];
+  estado.coloresRecientes = datos.coloresRecientes || [];
 
   return true;
 }

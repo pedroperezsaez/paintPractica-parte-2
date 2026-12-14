@@ -41,12 +41,8 @@ function mostrarOpciones() {
       <label for="relleno">Con relleno</label>
     </div>
     <div>
-      <select id="color">
-        <option value="red">Rojo</option>
-        <option value="lime">Verde</option>
-        <option value="yellow">Amarillo</option>
-        <option value="dodgerblue">Azul</option>
-      </select>
+      <label for = "color">Color</label>
+      <input type="color" id="color">
     </div>
   `;
   document.getElementById('color').value = estado.color;
@@ -89,7 +85,7 @@ for (const boton of botones) {
   }
 }
 
-canvas.addEventListener('mousedown', function (event) {
+canvas.addEventListener('pointerdown', function (event) {
   if(!esEditor){
     return;
   }
@@ -169,7 +165,7 @@ canvas.addEventListener('mousedown', function (event) {
   dibujar();
 });
 
-canvas.addEventListener('mousemove', function (event) {
+canvas.addEventListener('pointermove', function (event) {
   if (!esEditor) {
     return;
   }
@@ -214,7 +210,7 @@ canvas.addEventListener('mousemove', function (event) {
 });
 
 
-window.addEventListener('mouseup', function () {
+window.addEventListener('pointerup', function () {
   if (estado.figuraEnCreacion != null) {
     estado.figuraEnCreacion = null;
     estado.creando = false;
@@ -281,7 +277,7 @@ canvas.addEventListener('click', function (event) {
   actualizarLista();
   dibujar();
 });
-function pintarPaleta() {
+export function pintarPaleta() {
   const paleta = document.getElementById('paleta-recientes');
 
   if (paleta == null) {
@@ -298,11 +294,33 @@ function pintarPaleta() {
     boton.style.backgroundColor = color;
 
     boton.addEventListener('click', function () {
-      cambiarColor(color);
+      aplicarColor(color);
     });
 
     paleta.appendChild(boton);
   }
+}
+function aplicarColor(color) {
+  cambiarColor(color);
+
+  if (estado.figurasSeleccionadas.length == 0) {
+    return;
+  }
+
+  let texto = 'Color ' + estado.figurasSeleccionadas[0].nombre;
+  if (estado.figurasSeleccionadas.length > 1) {
+    texto = 'Color ' + estado.figurasSeleccionadas.length + ' figuras';
+  }
+
+  guardarHistorial(texto);
+
+  for (const figura of estado.figurasSeleccionadas) {
+    figura.color = color;
+  }
+
+  actualizarLista();
+  dibujar();
+  guardar();
 }
 
 function cambiarColor(color) {

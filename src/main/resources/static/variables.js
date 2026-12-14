@@ -12,7 +12,7 @@ export const estado = {
   figuraMoviendose: null,
   ultimoPunto: null,
   yaRegistrado: false,
-  color: "red",
+  color: '#ff0000',
   figurasSeleccionadas: [],
    portapapeles: [],
    cuentagotas: false,

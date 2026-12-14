@@ -47,7 +47,35 @@
     </nav>
 
     <div id="contenedor-canvas">
-      <canvas height="800" id="canvas" width="800"></canvas>
+        <canvas height="800" id="canvas" width="800"></canvas>
+        <div id="acciones" th:if="${esEditor}">
+            <button class="boton-nav" id="boton-editar-figura" type="button">
+                Editar figura
+            </button>
+            <button class="boton-nav" id="boton-borrar-figura" type="button">
+                Borrar figura
+            </button>
+            <button class="boton-nav" id="boton-borrar-todo" type="button">
+                Borrar todo
+            </button>
+        </div>
+        <div id="ayuda" th:if="${esEditor}">
+            <button class="boton-nav" id="boton-ayuda" type="button">
+                Atajos
+            </button>
+
+            <div class="oculto" id="ayuda-panel">
+                <ul>
+                    <li><b>Supr</b> borrar la selección</li>
+                    <li><b>Ctrl + C</b> copiar</li>
+                    <li><b>Ctrl + V</b> pegar</li>
+                    <li><b>Ctrl + D</b> duplicar</li>
+                    <li><b>← ↑ ↓ →</b> mover la figura</li>
+                    <li><b>Ctrl + Z</b> deshacer</li>
+                    <li><b>Ctrl + Y</b> rehacer</li>
+                </ul>
+            </div>
+        </div>
     </div>
     <div
       id="canvas-datos"
@@ -106,7 +134,7 @@
         </button>
           <div class="d-flex flex-wrap align-items-center gap-2 mb-3" th:if="${esEditor}">
               <button class="boton-nav" id="boton-cuentagotas" type="button">
-                  <i class="bi bi-eyedropper"></i> Cuentagotas
+                  <i class="bi bi-eyedropper"></i>
               </button>
               <div id="paleta-recientes" class="d-flex flex-wrap gap-2"></div>
           </div>
@@ -115,24 +143,9 @@
       <h4 id="titulo-figura"></h4>
 
       <ul id="lista-figuras"></ul>
+        <div class="d-flex flex-column gap-3" id="form"></div>
+        <div class="d-flex flex-column gap-3" id="form-editar"></div>
 
-      <div class="d-flex flex-column gap-3" id="form"></div>
-      <div class="d-flex flex-column gap-3" id="form-editar"></div>
-
-      <div class="d-flex justify-content-center gap-2 mt-4" th:if="${esEditor}">
-        <button class="boton-nav" id="boton-editar-figura" type="button">
-          Editar figura
-        </button>
-        <button class="boton-nav" id="boton-borrar-figura" type="button">
-          Borrar figura
-        </button>
-      </div>
-
-      <div class="d-flex justify-content-center mt-2" th:if="${esEditor}">
-        <button class="boton-nav" id="boton-borrar-todo" type="button">
-          Borrar todo
-        </button>
-      </div>
     </div>
 
     <div id="derecha">
@@ -233,6 +246,18 @@
           </form>
         </div>
       </div>
+        <div class="panel" id="panel-exportar">
+            <h4>JSON</h4>
+
+            <button class="boton-nav" id="boton-exportar-json" type="button">
+                Exportar JSON
+            </button>
+
+            <label class="boton-nav mt-2" for="archivo-json" style="cursor: pointer">
+                Importar JSON
+                <input hidden id="archivo-json" type="file" accept=".json">
+            </label>
+        </div>
     </div>
 
     <div class="panel" id="historial" th:if="${canvasSeleccionado != null}">
