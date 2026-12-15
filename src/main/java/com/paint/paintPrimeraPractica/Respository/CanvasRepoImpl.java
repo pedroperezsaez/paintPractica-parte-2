@@ -67,11 +67,19 @@ public class CanvasRepoImpl implements CanvasRepo {
         jdbcTemplate.update("DELETE FROM canvas WHERE id = ?", id);
     }
 
+
+
+
+
+
     @Override
     public void guardarFiguras(int id, String json) {
         String sql = "UPDATE canvas SET figuras_json = ? WHERE id = ?";
         jdbcTemplate.update(sql, json, id);
     }
+
+
+
 
     @Override
     public String buscarFigurasJson(int id) {
@@ -80,6 +88,8 @@ public class CanvasRepoImpl implements CanvasRepo {
                 rs.getString("figuras_json"), id);
 
     }
+
+
 
     @Override
     public String buscarNombre(int id) {
@@ -90,6 +100,9 @@ public class CanvasRepoImpl implements CanvasRepo {
 
     }
 
+
+
+
     @Override
     public int buscarIdUser(int id) {
         String sql = "SELECT id_user FROM canvas WHERE id=?";
@@ -97,12 +110,18 @@ public class CanvasRepoImpl implements CanvasRepo {
                 rs.getInt("id_user"), id);
     }
 
+
+
+
+
     @Override
     public void guardarNombre(int id, String nombre) {
 
         String sql = "UPDATE canvas SET nombre= ? WHERE id= ?";
         jdbcTemplate.update(sql, nombre, id);
     }
+
+
 
     @Override
     public void guardarFechaModificacion(int id, String fechaModificacion) {
@@ -118,6 +137,9 @@ public class CanvasRepoImpl implements CanvasRepo {
 
     }
 
+
+
+
     @Override
     public List<CanvasVersion> buscarVersiones(int idCanvas) {
         String sql = "SELECT * FROM canvas_version WHERE id_canvas=? ORDER BY id DESC";
@@ -131,6 +153,9 @@ public class CanvasRepoImpl implements CanvasRepo {
                         rs.getString("fecha_guardado")
                 ), idCanvas);
     }
+
+
+
 
     @Override
     public List<Canvas> buscarCanvasDelUsuario(int idUser) {
@@ -150,6 +175,11 @@ public class CanvasRepoImpl implements CanvasRepo {
                         rs.getString("fecha_modificacion"), rs.getBoolean("publico")), idUser);
     }
 
+
+
+
+
+
     @Override
     public void moverPapelera(int id) {
         jdbcTemplate.update("UPDATE canvas SET eliminado = 1 WHERE id = ?", id);
@@ -165,6 +195,7 @@ public class CanvasRepoImpl implements CanvasRepo {
         String sql = "SELECT id_canvas FROM canvas_permiso WHERE id_user =?";
         return jdbcTemplate.query(sql, (rs, rn) -> rs.getInt("id_canvas"), idUser);
     }
+
 
     @Override
     public void hacerPublico(int id, boolean publico) {
@@ -200,6 +231,7 @@ public class CanvasRepoImpl implements CanvasRepo {
             return permiso;
         }, idCanvas);
     }
+
 
     @Override
     public List<Integer> existePermiso(int idCanvas, int idUser) {

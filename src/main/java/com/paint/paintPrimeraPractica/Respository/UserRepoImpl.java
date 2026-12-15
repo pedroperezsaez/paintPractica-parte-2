@@ -32,6 +32,12 @@ public class UserRepoImpl implements UserRepo {
 
     }
 
+
+
+
+
+
+
     @Override
     public User addUser(String username, String password) {
         String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
@@ -39,6 +45,7 @@ public class UserRepoImpl implements UserRepo {
 
         return buscarUser(username);
     }
+
 
 
 }

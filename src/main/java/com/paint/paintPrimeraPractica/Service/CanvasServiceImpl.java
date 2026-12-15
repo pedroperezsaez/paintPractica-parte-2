@@ -155,6 +155,7 @@ public class CanvasServiceImpl implements CanvasService {
         return visibles;
     }
 
+
     @Override
     public boolean puedeVer(int id, int idUser) {
         Canvas canvas = canvasRepo.buscarCanvas(id);
@@ -175,10 +176,14 @@ public class CanvasServiceImpl implements CanvasService {
         return false;
     }
 
+
+
+
     @Override
     public void hacerPublico(int id, boolean publico) {
         canvasRepo.hacerPublico(id, publico);
     }
+
 
     @Override
     public void compartir(int idCanvas, String username, boolean puedeEditar) {
@@ -197,6 +202,10 @@ public class CanvasServiceImpl implements CanvasService {
 
         canvasRepo.compartir(idCanvas, user.getId(), puedeEditar);
     }
+
+
+
+
 
     public boolean existePermiso(int idCanvas, int idUser) {
         List<Integer> permisos = canvasRepo.existePermiso(idCanvas, idUser);
