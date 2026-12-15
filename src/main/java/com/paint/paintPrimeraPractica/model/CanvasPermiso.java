@@ -15,7 +15,7 @@ public class CanvasPermiso {
     }
 
     public void setPuedeEditar(boolean puedeEditar) {
-        this.puedeEditar = puedeEditar;
+         this.puedeEditar = puedeEditar;
     }
 
     public int getIdUser() {
