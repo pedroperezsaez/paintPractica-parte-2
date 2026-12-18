@@ -418,8 +418,79 @@ if (botonAyuda != null && panelAyuda != null) {
   });
 }
 
-window.addEventListener('keydown', function (event) {
-  if (event.key == '?') {
-    panelAyuda.classList.toggle('oculto');
+function esCampoTexto(elemento) {
+  if (elemento == null) {
+    return false;
   }
+
+  const etiqueta = elemento.tagName;
+  if (etiqueta === 'INPUT' || etiqueta === 'TEXTAREA' || etiqueta === 'SELECT') {
+    return true;
+  }
+
+  return elemento.isContentEditable === true;
+}
+
+window.addEventListener('keydown', function (evento) {
+  if (esEditor == false) {
+    return;
+  }
+
+  if (esCampoTexto(evento.target)) {
+    return;
+  }
+
+  if (evento.key === '?' || evento.key === "'") {
+    if (panelAyuda != null) {
+      panelAyuda.classList.toggle('oculto');
+      evento.preventDefault();
+    }
+    return;
+  }
+
+  if (evento.key === 'Delete') {
+    if (estado.figurasSeleccionadas.length > 0) {
+      borrarSeleccion();
+      evento.preventDefault();
+    }
+    return;
+  }
+
+  let movimientoX = 0;
+  let movimientoY = 0;
+
+  if (evento.key === 'ArrowLeft') {
+    movimientoX = -1;
+  } else if (evento.key === 'ArrowRight') {
+    movimientoX = 1;
+  } else if (evento.key === 'ArrowUp') {
+    movimientoY = -1;
+  } else if (evento.key === 'ArrowDown') {
+    movimientoY = 1;
+  } else {
+    return;
+  }
+
+  if (estado.figurasSeleccionadas.length === 0) {
+    return;
+  }
+
+  const paso = evento.shiftKey ? 10 : 1;
+  movimientoX = movimientoX * paso;
+  movimientoY = movimientoY * paso;
+
+  let texto = 'Mover ' + estado.figurasSeleccionadas[0].nombre;
+  if (estado.figurasSeleccionadas.length > 1) {
+    texto = 'Mover ' + estado.figurasSeleccionadas.length + ' figuras';
+  }
+  guardarHistorial(texto);
+
+  for (const figura of estado.figurasSeleccionadas) {
+    moverFigura(figura, movimientoX, movimientoY);
+  }
+
+  actualizarLista();
+  dibujar();
+  guardar();
+  evento.preventDefault();
 });
